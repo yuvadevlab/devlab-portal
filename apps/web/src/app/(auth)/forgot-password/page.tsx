@@ -7,6 +7,10 @@
 import React from "react";
 import type { Metadata } from "next";
 import { ForgotPasswordView } from "@/features/auth";
+import {
+  resolveServerAppBrandingFromSearchParams,
+  type AuthSearchParams,
+} from "@/lib/server-branding";
 import { UI_COPY } from "@/lib/ui-copy";
 
 export const metadata: Metadata = {
@@ -14,6 +18,11 @@ export const metadata: Metadata = {
   description: UI_COPY.AUTH.FORGOT_PASSWORD.DESCRIPTION,
 };
 
-export default function ForgotPasswordPage(): React.JSX.Element {
-  return <ForgotPasswordView />;
+export default async function ForgotPasswordPage({
+  searchParams,
+}: {
+  searchParams?: AuthSearchParams;
+}): Promise<React.JSX.Element> {
+  const initialBranding = await resolveServerAppBrandingFromSearchParams(searchParams);
+  return <ForgotPasswordView initialBranding={initialBranding} />;
 }
