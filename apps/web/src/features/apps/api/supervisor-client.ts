@@ -52,11 +52,13 @@ export async function supervisorFetch<T>(path: string, options: RequestInit = {}
  */
 export function useSupervisorStatusesQuery(
   tenantId?: string,
+  options?: { enabled?: boolean },
 ): UseQueryResult<ProcessStatus[], Error> {
   const query = tenantId ? `?tenantId=${encodeURIComponent(tenantId)}` : "";
   return useQuery<ProcessStatus[], Error>({
     queryKey: supervisorQueryKeys.allStatuses(tenantId),
     queryFn: () => supervisorFetch<ProcessStatus[]>(`/api/v1/supervisor/status${query}`),
+    enabled: options?.enabled ?? true,
     refetchInterval: 5000,
   });
 }

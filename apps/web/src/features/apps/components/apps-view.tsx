@@ -13,18 +13,20 @@ import { ProcessSupervisorDrawer } from "./process-supervisor-drawer";
 import { useAppsQuery, useSupervisorStatusesQuery } from "@/features/apps/api";
 import { useAuditLogsQuery } from "@/features/audit/api";
 import { useDashboardModals } from "@/features/dashboard/context";
-import { AppStatus } from "@/lib/constants/enums";
+import { AppStatus, FEATURE_FLAGS } from "@/lib/constants";
 import { ProcessState, type RegisteredApp } from "@/features/apps/types";
 
 export function AppsView(): React.JSX.Element {
   const { data: apps = [] } = useAppsQuery();
-  const { data: supervisorStatuses = [] } = useSupervisorStatusesQuery();
+  const { data: supervisorStatuses = [] } = useSupervisorStatusesQuery(undefined, {
+    enabled: FEATURE_FLAGS.ENABLE_LOCAL_SUPERVISOR,
+  });
   const { data: auditLogs = [] } = useAuditLogsQuery();
   const { openRegisterModal, openSettings, openKillSwitch, onNavigateTab } = useDashboardModals();
   const [selectedSupervisorApp, setSelectedSupervisorApp] = useState<RegisteredApp | null>(null);
 
   const enrichedApps = useMemo(() => {
-    if (!supervisorStatuses.length) return apps;
+    if (!FEATURE_FLAGS.ENABLE_LOCAL_SUPERVISOR || !supervisorStatuses.length) return apps;
     const statusMap = new Map(supervisorStatuses.map((s) => [s.appId, s]));
     return apps.map((app) => {
       const sup = statusMap.get(app.appId);
@@ -47,14 +49,18 @@ export function AppsView(): React.JSX.Element {
         onOpenRegisterModal={openRegisterModal}
         onOpenSettings={openSettings}
         onToggleKillSwitch={openKillSwitch}
-        onOpenSupervisor={(app) => setSelectedSupervisorApp(app)}
+        onOpenSupervisor={
+          FEATURE_FLAGS.ENABLE_LOCAL_SUPERVISOR ? (app) => setSelectedSupervisorApp(app) : undefined
+        }
         onNavigateTab={(tab) => onNavigateTab(tab)}
       />
-      <ProcessSupervisorDrawer
-        app={selectedSupervisorApp}
-        isOpen={Boolean(selectedSupervisorApp)}
-        onClose={() => setSelectedSupervisorApp(null)}
-      />
+      {FEATURE_FLAGS.ENABLE_LOCAL_SUPERVISOR && (
+        <ProcessSupervisorDrawer
+          app={selectedSupervisorApp}
+          isOpen={Boolean(selectedSupervisorApp)}
+          onClose={() => setSelectedSupervisorApp(null)}
+        />
+      )}
     </>
   );
 }

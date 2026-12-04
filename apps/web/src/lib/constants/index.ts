@@ -5,5 +5,6 @@
  */
 
 export * from "./enums";
+export * from "./features";
 export * from "./routes";
 export * from "./version";
