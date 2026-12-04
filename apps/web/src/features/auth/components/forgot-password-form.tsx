@@ -12,6 +12,7 @@ import { ForgotPassword } from "@yuva-devlab/auth-client";
 import { toast } from "@devlab-portal/ui";
 import { API_BASE_URL } from "@/lib/api-client";
 import { APP_ROUTES } from "@/lib/constants/routes";
+import type { AppBrandingPayload } from "@/lib/branding";
 import { AUTH_COPY } from "@/lib/ui-copy/auth";
 import { AuthQueryParamKey, AuthBrandTheme } from "../types";
 import { AuthBrandLogo } from "./auth-brand-logo";
@@ -19,7 +20,11 @@ import { AuthBrandLogo } from "./auth-brand-logo";
 /**
  * Password recovery form component mounted inside ForgotPasswordView.
  */
-export function ForgotPasswordForm(): React.JSX.Element {
+export function ForgotPasswordForm({
+  initialBranding = null,
+}: {
+  initialBranding?: AppBrandingPayload | null;
+}): React.JSX.Element {
   const searchParams = useSearchParams();
   const apiBaseUrl = API_BASE_URL;
 
@@ -63,7 +68,13 @@ export function ForgotPasswordForm(): React.JSX.Element {
       signInUrl={signInUrl}
       onSuccess={handleSuccess}
       onError={handleError}
-      logo={<AuthBrandLogo />}
+      logo={
+        <AuthBrandLogo
+          targetAppName={initialBranding?.name}
+          iconUrl={initialBranding?.iconUrl}
+          showSsoBadge={Boolean(initialBranding)}
+        />
+      }
       fullPage
     />
   );

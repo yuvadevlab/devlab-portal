@@ -11,6 +11,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { SignIn, type AuthUser } from "@yuva-devlab/auth-client";
 import { toast } from "@devlab-portal/ui";
 import { API_BASE_URL, getAuthToken, purgeClientSession, api } from "@/lib/api-client";
+import type { AppBrandingPayload } from "@/lib/branding";
 import { isJwtExpired, parseJwtClaims } from "@/lib/jwt";
 import { APP_ROUTES } from "@/lib/constants/routes";
 import { UI_COPY } from "@/lib/ui-copy";
@@ -28,7 +29,11 @@ import { SsoHandoffCard } from "./sso-handoff-card";
 /**
  * Interactive login form component mounted inside LoginView.
  */
-export function LoginForm(): React.JSX.Element {
+export function LoginForm({
+  initialBranding = null,
+}: {
+  initialBranding?: AppBrandingPayload | null;
+}): React.JSX.Element {
   const router = useRouter();
   const searchParams = useSearchParams();
   const apiBaseUrl = API_BASE_URL;
@@ -203,9 +208,16 @@ export function LoginForm(): React.JSX.Element {
     return `${APP_ROUTES.FORGOT_PASSWORD}${qs ? `?${qs}` : ""}`;
   }, [appParam, redirectParam]);
 
+  const resolvedAppName = initialBranding?.name ?? targetAppName;
   const logo = useMemo(
-    () => <AuthBrandLogo targetAppName={targetAppName} showSsoBadge={Boolean(appParam)} />,
-    [appParam, targetAppName],
+    () => (
+      <AuthBrandLogo
+        targetAppName={resolvedAppName}
+        iconUrl={initialBranding?.iconUrl}
+        showSsoBadge={Boolean(appParam || initialBranding)}
+      />
+    ),
+    [appParam, initialBranding, resolvedAppName],
   );
 
   const brandTheme = appParam ?? AuthBrandTheme.PORTAL;

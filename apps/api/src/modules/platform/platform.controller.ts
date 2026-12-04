@@ -8,6 +8,7 @@
 import {
   Controller,
   Get,
+  Header,
   Post,
   Param,
   Body,
@@ -39,6 +40,17 @@ export class PlatformController {
   async getAppStatus(@Param("appId") appId: string) {
     this.logger.info(`[getAppStatus] Querying status for app="${appId}"`);
     return this.appStatusService.getAppStatus(appId);
+  }
+
+  /**
+   * Retrieves sanitized dynamic branding tokens for a registered application.
+   */
+  @Get("apps/:appId/branding")
+  @Header("Cache-Control", "public, max-age=300, stale-while-revalidate=3600")
+  @HttpCode(HttpStatus.OK)
+  async getAppBranding(@Param("appId") appId: string) {
+    this.logger.info(`[getAppBranding] Querying branding for app="${appId}"`);
+    return this.appStatusService.getAppBranding(appId);
   }
 
   /**

@@ -7,6 +7,10 @@
 import React from "react";
 import type { Metadata } from "next";
 import { LoginView } from "@/features/auth";
+import {
+  resolveServerAppBrandingFromSearchParams,
+  type AuthSearchParams,
+} from "@/lib/server-branding";
 import { UI_COPY } from "@/lib/ui-copy";
 
 export const metadata: Metadata = {
@@ -33,6 +37,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default function LoginPage(): React.JSX.Element {
-  return <LoginView />;
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams?: AuthSearchParams;
+}): Promise<React.JSX.Element> {
+  const initialBranding = await resolveServerAppBrandingFromSearchParams(searchParams);
+  return <LoginView initialBranding={initialBranding} />;
 }
