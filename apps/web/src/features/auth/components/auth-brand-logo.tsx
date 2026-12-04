@@ -2,7 +2,7 @@
 
 /**
  * @file apps/web/src/features/auth/components/auth-brand-logo.tsx
- * @description Centralized branding header with optional SSO target application indicator badge.
+ * @description Centralized branding header with optional dynamic app icon and SSO target badge.
  * @module @devlab/portal-web/features/auth/components
  */
 
@@ -14,6 +14,8 @@ import { AUTH_COPY } from "@/lib/ui-copy/auth";
 export interface AuthBrandLogoProps {
   /** Optional target application name being authorized for single sign-on */
   targetAppName?: string;
+  /** Optional sanitized application icon URL from Portal app registry */
+  iconUrl?: string | null;
   /** Whether to render the SSO target badge indicator */
   showSsoBadge?: boolean;
 }
@@ -23,13 +25,22 @@ export interface AuthBrandLogoProps {
  */
 export function AuthBrandLogo({
   targetAppName,
+  iconUrl,
   showSsoBadge = false,
 }: AuthBrandLogoProps): React.JSX.Element {
   return (
     <div className="dl-auth-brand-container">
       <div className="dl-auth-brand-header">
         <span className="dl-auth-brand-icon">
-          <Layers className="dl-auth-brand-svg" />
+          {iconUrl ? (
+            <img
+              src={iconUrl}
+              alt={targetAppName ?? UI_COPY.AUTH.BRAND}
+              className="dl-auth-brand-img"
+            />
+          ) : (
+            <Layers className="dl-auth-brand-svg" />
+          )}
         </span>
         <span className="dl-auth-brand-text">{UI_COPY.AUTH.BRAND}</span>
       </div>

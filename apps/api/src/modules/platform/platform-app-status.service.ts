@@ -7,6 +7,7 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
 import { Logger } from "@yuva-devlab/logger";
+import { resolveBrandColorTokens, sanitizeIconUrl } from "./platform-app-branding.helper";
 
 /**
  * UUID validation regex for PostgreSQL UUID columns.
@@ -25,26 +26,31 @@ export interface AppLifecycleStatusResponse {
   readonly environment: string;
 }
 
+/**
+ * Dynamic application branding payload served to Portal SSO auth pages.
+ */
+export interface AppBrandingResponse {
+  readonly appId: string;
+  readonly slug: string;
+  readonly name: string;
+  readonly iconUrl: string | null;
+  readonly themeColor: string | null;
+  readonly primaryColor: string | null;
+  readonly primaryForeground: string | null;
+  readonly tenantName: string | null;
+}
+
 @Injectable()
 export class PlatformAppStatusService {
   private readonly logger = new Logger("PlatformAppStatusService");
 
   constructor(private readonly prisma: PrismaService) {}
 
-  /**
-   * Retrieves operational kill-switch and lifecycle status for an application.
-   * Tolerates canonical slug, prefixed identifier, or raw appId lookups.
-   *
-   * @param idOrAppId - Application identifier (e.g. "logs", "devlab-logs", "finai")
-   * @returns Lifecycle status snapshot
-   */
-  async getAppStatus(idOrAppId: string): Promise<AppLifecycleStatusResponse> {
+  private async findRegisteredApp(idOrAppId: string) {
     const raw = idOrAppId.trim();
     const normalized = raw.toLowerCase();
     const stripped = normalized.replace(/^devlab-/, "");
     const prefixed = `devlab-${stripped}`;
-
-    this.logger.debug(`Resolving platform app status for query: "${idOrAppId}"`);
 
     const orConditions: Array<{
       id?: string;
@@ -59,13 +65,13 @@ export class PlatformAppStatusService {
       { slug: stripped },
     ];
 
-    // Only query UUID column if input is a syntactically valid UUID string
     if (UUID_REGEX.test(raw)) {
       orConditions.push({ id: raw });
     }
 
     const app = await this.prisma.registeredApp.findFirst({
       where: { OR: orConditions },
+      include: { tenant: { select: { name: true } } },
     });
 
     if (!app) {
@@ -73,7 +79,15 @@ export class PlatformAppStatusService {
       throw new NotFoundException(`Application "${idOrAppId}" not registered`);
     }
 
-    // Determine lifecycle status: inactive takes precedence, maintenance if note present
+    return app;
+  }
+
+  /**
+   * Retrieves operational kill-switch and lifecycle status for an application.
+   */
+  async getAppStatus(idOrAppId: string): Promise<AppLifecycleStatusResponse> {
+    this.logger.debug(`Resolving platform app status for query: "${idOrAppId}"`);
+    const app = await this.findRegisteredApp(idOrAppId);
     const status = !app.isActive ? (app.maintenanceNote ? "MAINTENANCE" : "INACTIVE") : "ACTIVE";
 
     return {
@@ -83,6 +97,26 @@ export class PlatformAppStatusService {
       isActive: app.isActive,
       maintenanceNote: app.maintenanceNote,
       environment: app.environment,
+    };
+  }
+
+  /**
+   * Retrieves sanitized dynamic branding tokens for an application from the registry.
+   */
+  async getAppBranding(idOrAppId: string): Promise<AppBrandingResponse> {
+    this.logger.debug(`Resolving platform app branding for query: "${idOrAppId}"`);
+    const app = await this.findRegisteredApp(idOrAppId);
+    const tokens = resolveBrandColorTokens(app.themeColor);
+
+    return {
+      appId: app.appId,
+      slug: app.slug,
+      name: app.name,
+      iconUrl: sanitizeIconUrl(app.iconUrl),
+      themeColor: app.themeColor,
+      primaryColor: tokens?.primaryColor ?? null,
+      primaryForeground: tokens?.primaryForeground ?? null,
+      tenantName: app.tenant?.name ?? null,
     };
   }
 }

@@ -27,6 +27,7 @@ import { UI_COPY } from "@/lib/ui-copy";
 import { AUTH_COPY } from "@/lib/ui-copy/auth";
 import { AuthToastType } from "../types";
 import { setPendingAuthToast } from "../utils/auth-toast";
+import type { AppBrandingPayload } from "@/lib/branding";
 import { AuthBrandLogo } from "./auth-brand-logo";
 import { ResetPasswordSuccess } from "./reset-password-success";
 import { ResetPasswordInputs } from "./reset-password-inputs";
@@ -34,7 +35,11 @@ import { ResetPasswordInputs } from "./reset-password-inputs";
 /**
  * Reset password card container managing input state and mutation handlers.
  */
-export function ResetPasswordForm(): React.JSX.Element {
+export function ResetPasswordForm({
+  initialBranding = null,
+}: {
+  initialBranding?: AppBrandingPayload | null;
+}): React.JSX.Element {
   const router = useRouter();
   const searchParams = useSearchParams();
   const tokenFromUrl = searchParams.get(AuthQueryParamKey.TOKEN) ?? "";
@@ -130,7 +135,13 @@ export function ResetPasswordForm(): React.JSX.Element {
       brand={brandTheme}
       theme={brandTheme}
       footer={footer}
-      logo={<AuthBrandLogo />}
+      logo={
+        <AuthBrandLogo
+          targetAppName={initialBranding?.name}
+          iconUrl={initialBranding?.iconUrl}
+          showSsoBadge={Boolean(initialBranding)}
+        />
+      }
       fullPage
     >
       {done ? (
