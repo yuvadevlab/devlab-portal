@@ -21,7 +21,7 @@ import {
 } from "@devlab-portal/ui";
 import { logger } from "@/lib/logger";
 import { UI_COPY } from "@/lib/ui-copy";
-import { AppEnvironment } from "@/lib/constants";
+import { AppEnvironment, FEATURE_FLAGS } from "@/lib/constants";
 import { WizardStepIdentity } from "./wizard-step-identity";
 import { WizardStepRuntime } from "./wizard-step-runtime";
 import { WizardStepNetwork } from "./wizard-step-network";
@@ -54,7 +54,38 @@ const INITIAL_FORM: RegisterWizardFormState = {
   devCommand: "",
   buildCommand: "",
   startCommand: "",
-  dependsOn: ["devlab-portal"],
+  dependsOn: FEATURE_FLAGS.ENABLE_LOCAL_SUPERVISOR ? ["devlab-portal"] : [],
+};
+
+enum WizardStepKey {
+  IDENTITY = "identity",
+  RUNTIME = "runtime",
+  NETWORK = "network",
+  BRANDING = "branding",
+  CREDENTIALS = "credentials",
+}
+
+const ACTIVE_WIZARD_STEPS: readonly WizardStepKey[] = FEATURE_FLAGS.ENABLE_LOCAL_SUPERVISOR
+  ? [
+      WizardStepKey.IDENTITY,
+      WizardStepKey.RUNTIME,
+      WizardStepKey.NETWORK,
+      WizardStepKey.BRANDING,
+      WizardStepKey.CREDENTIALS,
+    ]
+  : [
+      WizardStepKey.IDENTITY,
+      WizardStepKey.NETWORK,
+      WizardStepKey.BRANDING,
+      WizardStepKey.CREDENTIALS,
+    ];
+
+const STEP_TITLE_MAP: Record<WizardStepKey, string> = {
+  [WizardStepKey.IDENTITY]: UI_COPY.APPS.WIZARD.STEP_1_TITLE,
+  [WizardStepKey.RUNTIME]: UI_COPY.APPS.WIZARD.STEP_2_TITLE,
+  [WizardStepKey.NETWORK]: UI_COPY.APPS.WIZARD.STEP_3_TITLE,
+  [WizardStepKey.BRANDING]: UI_COPY.APPS.WIZARD.STEP_4_TITLE,
+  [WizardStepKey.CREDENTIALS]: UI_COPY.APPS.WIZARD.STEP_5_TITLE,
 };
 
 export const RegisterAppModal: React.FC<RegisterAppModalProps> = ({
@@ -63,38 +94,40 @@ export const RegisterAppModal: React.FC<RegisterAppModalProps> = ({
   onSubmit,
   onSuccess,
 }) => {
-  const [currentStep, setCurrentStep] = useState<1 | 2 | 3 | 4 | 5>(1);
+  const [stepIndex, setStepIndex] = useState<number>(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [generatedSecret, setGeneratedSecret] = useState<string>("");
   const [form, setForm] = useState<RegisterWizardFormState>(INITIAL_FORM);
+
+  const currentStepKey = ACTIVE_WIZARD_STEPS[stepIndex] ?? WizardStepKey.IDENTITY;
 
   const handleFieldChange = (fields: Partial<RegisterWizardFormState>) => {
     setForm((prev) => ({ ...prev, ...fields }));
   };
 
   const handleNext = async () => {
-    if (currentStep === 1) {
+    if (currentStepKey === WizardStepKey.IDENTITY) {
       if (!form.name.trim() || !form.appId.trim()) return;
-      setCurrentStep(2);
+      setStepIndex((i) => i + 1);
       return;
     }
-    if (currentStep === 2) {
-      setCurrentStep(3);
+    if (currentStepKey === WizardStepKey.RUNTIME) {
+      setStepIndex((i) => i + 1);
       return;
     }
-    if (currentStep === 3) {
+    if (currentStepKey === WizardStepKey.NETWORK) {
       if (!form.originUrl.trim()) return;
-      setCurrentStep(4);
+      setStepIndex((i) => i + 1);
       return;
     }
 
-    if (currentStep === 4) {
+    if (currentStepKey === WizardStepKey.BRANDING) {
       setIsSubmitting(true);
       try {
         const payload = buildCreateAppPayload(form);
         const result = await onSubmit(payload);
         setGeneratedSecret(result.clientSecret);
-        setCurrentStep(5);
+        setStepIndex((i) => i + 1);
         onSuccess();
       } catch (err) {
         logger.error("Failed to register app:", err);
@@ -105,7 +138,7 @@ export const RegisterAppModal: React.FC<RegisterAppModalProps> = ({
   };
 
   const handleClose = () => {
-    setCurrentStep(1);
+    setStepIndex(0);
     setGeneratedSecret("");
     setForm(INITIAL_FORM);
     onClose();
@@ -113,8 +146,8 @@ export const RegisterAppModal: React.FC<RegisterAppModalProps> = ({
 
   const isNextDisabled =
     isSubmitting ||
-    (currentStep === 1 && (!form.name.trim() || !form.appId.trim())) ||
-    (currentStep === 3 && !form.originUrl.trim());
+    (currentStepKey === WizardStepKey.IDENTITY && (!form.name.trim() || !form.appId.trim())) ||
+    (currentStepKey === WizardStepKey.NETWORK && !form.originUrl.trim());
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
@@ -129,44 +162,48 @@ export const RegisterAppModal: React.FC<RegisterAppModalProps> = ({
                 {UI_COPY.APPS.WIZARD.MODAL_TITLE}
               </DialogTitle>
               <DialogDescription className="wizard-modal-desc">
-                {currentStep === 1 && UI_COPY.APPS.WIZARD.STEP_1_TITLE}
-                {currentStep === 2 && UI_COPY.APPS.WIZARD.STEP_2_TITLE}
-                {currentStep === 3 && UI_COPY.APPS.WIZARD.STEP_3_TITLE}
-                {currentStep === 4 && UI_COPY.APPS.WIZARD.STEP_4_TITLE}
-                {currentStep === 5 && UI_COPY.APPS.WIZARD.STEP_5_TITLE}
+                {STEP_TITLE_MAP[currentStepKey]}
               </DialogDescription>
             </div>
           </div>
         </DialogHeader>
 
         <div className="wizard-dots-row">
-          {[1, 2, 3, 4, 5].map((step) => (
+          {ACTIVE_WIZARD_STEPS.map((step, idx) => (
             <div
               key={step}
               className={`wizard-dot ${
-                currentStep === step ? "active" : currentStep > step ? "completed" : "pending"
+                stepIndex === idx ? "active" : stepIndex > idx ? "completed" : "pending"
               }`}
             />
           ))}
         </div>
 
         <DialogBody className="wizard-dialog-body">
-          {currentStep === 1 && <WizardStepIdentity form={form} onChange={handleFieldChange} />}
-          {currentStep === 2 && <WizardStepRuntime form={form} onChange={handleFieldChange} />}
-          {currentStep === 3 && <WizardStepNetwork form={form} onChange={handleFieldChange} />}
-          {currentStep === 4 && <WizardStepBranding form={form} onChange={handleFieldChange} />}
-          {currentStep === 5 && (
+          {currentStepKey === WizardStepKey.IDENTITY && (
+            <WizardStepIdentity form={form} onChange={handleFieldChange} />
+          )}
+          {currentStepKey === WizardStepKey.RUNTIME && (
+            <WizardStepRuntime form={form} onChange={handleFieldChange} />
+          )}
+          {currentStepKey === WizardStepKey.NETWORK && (
+            <WizardStepNetwork form={form} onChange={handleFieldChange} />
+          )}
+          {currentStepKey === WizardStepKey.BRANDING && (
+            <WizardStepBranding form={form} onChange={handleFieldChange} />
+          )}
+          {currentStepKey === WizardStepKey.CREDENTIALS && (
             <WizardStepCredentials appId={form.appId} clientSecret={generatedSecret} />
           )}
         </DialogBody>
 
         <DialogFooter className="wizard-dialog-footer">
-          {currentStep > 1 && currentStep < 5 ? (
+          {stepIndex > 0 && currentStepKey !== WizardStepKey.CREDENTIALS ? (
             <Button
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => setCurrentStep((s) => (s - 1) as 1 | 2 | 3 | 4)}
+              onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
               className="wizard-nav-btn"
             >
               <ArrowLeft className="button-icon-prefix" />
@@ -177,7 +214,7 @@ export const RegisterAppModal: React.FC<RegisterAppModalProps> = ({
           )}
 
           <div className="wizard-footer-actions">
-            {currentStep < 5 ? (
+            {currentStepKey !== WizardStepKey.CREDENTIALS ? (
               <>
                 <Button
                   type="button"
@@ -197,7 +234,7 @@ export const RegisterAppModal: React.FC<RegisterAppModalProps> = ({
                 >
                   {isSubmitting ? (
                     UI_COPY.COMMON.ACTIONS.REGISTERING
-                  ) : currentStep === 4 ? (
+                  ) : currentStepKey === WizardStepKey.BRANDING ? (
                     <>
                       {UI_COPY.COMMON.ACTIONS.REGISTER}
                       <Check className="button-icon-suffix" />

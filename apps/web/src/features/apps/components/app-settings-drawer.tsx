@@ -19,7 +19,7 @@ import {
 } from "@devlab-portal/ui";
 import { logger } from "@/lib/logger";
 import { UI_COPY } from "@/lib/ui-copy";
-import { AppEnvironment } from "@/lib/constants";
+import { AppEnvironment, FEATURE_FLAGS } from "@/lib/constants";
 import { SettingsIdentitySection } from "./settings-drawer/settings-identity-section";
 import { SettingsRuntimeSection } from "./settings-drawer/settings-runtime-section";
 import { SettingsEndpointsSection } from "./settings-drawer/settings-endpoints-section";
@@ -97,11 +97,15 @@ export const AppSettingsDrawer: React.FC<AppSettingsDrawerProps> = ({
         slug: slug.trim() || undefined,
         environment,
         description: description.trim() || undefined,
-        workingDir: workingDir.trim() || undefined,
-        devCommand: devCommand.trim() || undefined,
-        buildCommand: buildCommand.trim() || undefined,
-        startCommand: startCommand.trim() || undefined,
-        dependsOn: dependsOn.length > 0 ? dependsOn : undefined,
+        ...(FEATURE_FLAGS.ENABLE_LOCAL_SUPERVISOR
+          ? {
+              workingDir: workingDir.trim() || undefined,
+              devCommand: devCommand.trim() || undefined,
+              buildCommand: buildCommand.trim() || undefined,
+              startCommand: startCommand.trim() || undefined,
+              dependsOn: dependsOn.length > 0 ? dependsOn : undefined,
+            }
+          : {}),
         originUrl: originUrl.trim() || undefined,
         apiUrl: apiUrl.trim() || undefined,
         healthUrl: healthUrl.trim() || undefined,
@@ -163,22 +167,24 @@ export const AppSettingsDrawer: React.FC<AppSettingsDrawerProps> = ({
             />
           </div>
 
-          <div className="app-drawer-section app-drawer-section-divider">
-            <div className="app-drawer-section-label">{UI_COPY.APPS.DRAWER.SECTION_RUNTIME}</div>
-            <SettingsRuntimeSection
-              workingDir={workingDir}
-              devCommand={devCommand}
-              buildCommand={buildCommand}
-              startCommand={startCommand}
-              dependsOn={dependsOn}
-              currentAppId={app.appId}
-              onChangeWorkingDir={setWorkingDir}
-              onChangeDevCommand={setDevCommand}
-              onChangeBuildCommand={setBuildCommand}
-              onChangeStartCommand={setStartCommand}
-              onChangeDependsOn={setDependsOn}
-            />
-          </div>
+          {FEATURE_FLAGS.ENABLE_LOCAL_SUPERVISOR && (
+            <div className="app-drawer-section app-drawer-section-divider">
+              <div className="app-drawer-section-label">{UI_COPY.APPS.DRAWER.SECTION_RUNTIME}</div>
+              <SettingsRuntimeSection
+                workingDir={workingDir}
+                devCommand={devCommand}
+                buildCommand={buildCommand}
+                startCommand={startCommand}
+                dependsOn={dependsOn}
+                currentAppId={app.appId}
+                onChangeWorkingDir={setWorkingDir}
+                onChangeDevCommand={setDevCommand}
+                onChangeBuildCommand={setBuildCommand}
+                onChangeStartCommand={setStartCommand}
+                onChangeDependsOn={setDependsOn}
+              />
+            </div>
+          )}
 
           <div className="app-drawer-section app-drawer-section-divider">
             <div className="app-drawer-section-label">{UI_COPY.APPS.DRAWER.SECTION_ENDPOINTS}</div>
