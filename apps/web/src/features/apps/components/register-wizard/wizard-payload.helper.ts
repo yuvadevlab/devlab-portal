@@ -4,6 +4,7 @@
  * @module @devlab/portal-web/features/apps/components/register-wizard
  */
 
+import { FEATURE_FLAGS } from "@/lib/constants";
 import type { RegisterWizardFormState, CreateAppPayload } from "@/features/apps/types";
 
 /**
@@ -31,10 +32,14 @@ export function buildCreateAppPayload(form: RegisterWizardFormState): CreateAppP
     themeColor: form.themeColor.trim() || undefined,
     iconUrl: form.iconUrl.trim() || undefined,
     maintenanceNote: form.maintenanceNote.trim() || undefined,
-    workingDir: form.workingDir?.trim() || undefined,
-    devCommand: form.devCommand?.trim() || undefined,
-    buildCommand: form.buildCommand?.trim() || undefined,
-    startCommand: form.startCommand?.trim() || undefined,
-    dependsOn: form.dependsOn && form.dependsOn.length > 0 ? form.dependsOn : undefined,
+    ...(FEATURE_FLAGS.ENABLE_LOCAL_SUPERVISOR
+      ? {
+          workingDir: form.workingDir?.trim() || undefined,
+          devCommand: form.devCommand?.trim() || undefined,
+          buildCommand: form.buildCommand?.trim() || undefined,
+          startCommand: form.startCommand?.trim() || undefined,
+          dependsOn: form.dependsOn && form.dependsOn.length > 0 ? form.dependsOn : undefined,
+        }
+      : {}),
   };
 }
