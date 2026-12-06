@@ -89,6 +89,26 @@ export class UsersService {
     const tempPassword = "DevLab@TempPassword2026!";
     const passwordHash = await bcrypt.hash(tempPassword, 10);
 
+    let targetTenantId: string | null = actor.tenant_id ?? null;
+    if (isSuperAdmin && dto.createIsolatedTenant) {
+      const slugBase = dto.name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "")
+        .slice(0, 32);
+      const uniqueSuffix = crypto.randomBytes(3).toString("hex");
+      const tenant = await this.prisma.tenant.create({
+        data: {
+          name: `${dto.name.trim()} Workspace`,
+          slug: `${slugBase || "tenant"}-${uniqueSuffix}`,
+        },
+        select: { id: true },
+      });
+      targetTenantId = tenant.id;
+    } else if (isSuperAdmin && dto.tenantId) {
+      targetTenantId = dto.tenantId;
+    }
+
     const user = await this.prisma.user.create({
       data: {
         email: dto.email.toLowerCase().trim(),
@@ -98,7 +118,7 @@ export class UsersService {
         passwordHash,
         isActive: true,
         allowedApps: dto.allowedApps ?? [],
-        tenantId: actor.tenant_id ?? null,
+        tenantId: targetTenantId,
       },
       select: {
         id: true,
@@ -107,6 +127,7 @@ export class UsersService {
         role: true,
         avatarUrl: true,
         allowedApps: true,
+        tenantId: true,
         isActive: true,
         createdAt: true,
       },
@@ -118,7 +139,7 @@ export class UsersService {
         actorId: actor.sub,
         targetType: AuditTargetType.USER,
         targetId: user.id,
-        metadata: { email: user.email, role: user.role, tenantId: actor.tenant_id },
+        metadata: { email: user.email, role: user.role, tenantId: targetTenantId },
       },
     });
 
@@ -128,7 +149,7 @@ export class UsersService {
 
     const duration = Date.now() - start;
     this.logger.info(
-      `[createUser] User "${user.email}" created (${user.role}) in tenant "${actor.tenant_id ?? "none"}" (${duration}ms)`,
+      `[createUser] User "${user.email}" created (${user.role}) in tenant "${targetTenantId ?? "none"}" (${duration}ms)`,
     );
 
     return {

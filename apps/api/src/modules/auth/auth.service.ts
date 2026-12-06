@@ -60,6 +60,7 @@ export class AuthService {
       {
         sub: user.id,
         email: user.email,
+        email_verified: true,
         name: user.name,
         role: user.role,
         tenant_id: user.tenantId,
@@ -129,6 +130,7 @@ export class AuthService {
       {
         sub: user.id,
         email: user.email,
+        email_verified: true,
         name: user.name,
         role: user.role,
         tenant_id: user.tenantId,
