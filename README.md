@@ -1,153 +1,108 @@
-# DevLab Portal — Central Control Plane, API Key Governance & Gateway Management
+# DevLab Portal — Central Identity Authority, Tenant Governance & Control Plane
 
 <p align="center">
   <img src="https://img.shields.io/badge/status-active-brightgreen" alt="Status" />
   <img src="https://img.shields.io/badge/license-MIT-emerald" alt="License" />
-  <img src="https://img.shields.io/badge/typescript-6.x-blue" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/nestjs-11.0.0-E0234E" alt="NestJS" />
-  <img src="https://img.shields.io/badge/next.js-15.5.27-black" alt="Next.js" />
-  <img src="https://img.shields.io/badge/prisma-7.10.0-2D3748" alt="Prisma" />
-  <img src="https://img.shields.io/badge/redis-cache-DC382D" alt="Redis" />
+  <img src="https://img.shields.io/badge/typescript-5.x-blue" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/nestjs-11-E0234E" alt="NestJS" />
+  <img src="https://img.shields.io/badge/next.js-15.5-black" alt="Next.js" />
+  <img src="https://img.shields.io/badge/prisma-7.10-2D3748" alt="Prisma" />
+  <img src="https://img.shields.io/badge/redis-upstash-DC382D" alt="Redis" />
 </p>
 
-**DevLab Portal** is the centralized control plane, tenant management, and API key governance platform for the DevLab ecosystem. It coordinates authorization, usage quotas, emergency kill-switches, and audit logging for AI agent gateways (OrchestrAI, FinAI, and future KnowledgeAI).
+**DevLab Portal** is the centralized Identity Provider (IdP), RS256/JWKS authority, multi-tenant RBAC manager, and M2M API key control plane for the deployed Yuva DevLab ecosystem (**FinAI** and **DevLab AI Studio**).
 
 ---
 
-## 📜 Governance & Architecture Documentation
+## Governance & Architecture Documentation
 
-- 📄 **[MIT License](LICENSE)**: Open-source legal licensing and terms.
-- 🛡️ **[Security Policy (`SECURITY.md`)](SECURITY.md)**: Vulnerability disclosure, patch response SLAs, and security controls.
-- 🤝 **[Contributing Guidelines (`CONTRIBUTING.md`)](CONTRIBUTING.md)**: Monorepo setup, conventional commits, and pre-commit quality gates.
-- 📬 **Maintainer & Support**: Yuva DevLab ([yuva.devlab@gmail.com](mailto:yuva.devlab@gmail.com))
-- 📐 **[Architecture Decision Records (`docs/adr/`)](docs/adr/)**:
+- **System Specification:** [`docs/architecture.md`](docs/architecture.md) — Data models, live URL/port matrix, auth flows, and environment configuration.
+- **Dual-Lens Features & Screens:** [`docs/features/README.md`](docs/features/README.md) — 100% coverage of every UI screen, marketing page, and API endpoint from both User (UX) and Technical perspectives.
+- **Deployment Runbook:** [`docs/deployment.md`](docs/deployment.md) — Vercel, Google Cloud Run, Neon Postgres, Upstash Redis, and GCP Secret Manager topology.
+- **App Guides:** [`apps/web/README.md`](apps/web/README.md) · [`apps/api/README.md`](apps/api/README.md)
+- **Architecture Decision Records (`docs/adr/`):**
   - [ADR 0001: Centralized SSO Control Plane & Asymmetric RS256 Tokens](docs/adr/0001-centralized-sso-control-plane-rs256.md)
   - [ADR 0002: SHA-256 Hashed API Keys & Sub-Millisecond Redis Kill Switch](docs/adr/0002-sha256-hashed-api-keys-and-redis-kill-switch.md)
+- **Security & Contributing:** [`SECURITY.md`](SECURITY.md) | [`CONTRIBUTING.md`](CONTRIBUTING.md) | [`AGENTS.md`](AGENTS.md)
+- **Rules & Specialized Agents:** [`.agents/rules/00-core-invariants.md`](.agents/rules/00-core-invariants.md) · [`portal-console.agent.md`](.agents/agents/portal-console.agent.md) · [`gateway-key-manager.agent.md`](.agents/agents/gateway-key-manager.agent.md) · [`audit-compliance.agent.md`](.agents/agents/audit-compliance.agent.md)
+- **Maintainer:** Yuva DevLab ([yuva.devlab@gmail.com](mailto:yuva.devlab@gmail.com))
 
 ---
 
-## ⚡ Architecture & Components
+## Live Environment & Port Matrix
+
+| Surface                                   | Local Port                             | Dev Environment                                 | Production Environment                      |
+| ----------------------------------------- | -------------------------------------- | ----------------------------------------------- | ------------------------------------------- |
+| **Portal Web Console (`apps/web`)**       | `:3000`                                | https://portal-dev-yuvadevlab.vercel.app        | https://portal-yuvadevlab.vercel.app        |
+| **Portal Control Plane API (`apps/api`)** | `:4000`                                | `devlab-portal-api-dev-3vk6wlo5vq-as.a.run.app` | `devlab-portal-api-3vk6wlo5vq-as.a.run.app` |
+| **FinAI (`fin-ai`)**                      | Web `:3001` / API `:4001`              | https://fin-ai-dev-yuvadevlab.vercel.app        | https://fin-ai-yuvadevlab.vercel.app        |
+| **DevLab AI Studio (`ai-studio`)**        | Web `:3002` / API `:4002` / GW `:8002` | https://ai-studio-dev-yuvadevlab.vercel.app     | https://ai-studio-yuvadevlab.vercel.app     |
+
+---
+
+## Architecture Overview
 
 ```mermaid
 graph TD
-    subgraph Client & Applications
-        A[External API Clients] -->|Bearer API Key| B[NestJS Control Plane API<br/>apps/api]
-        Dev[Developers & Admins] -->|Web UI Session| C[Next.js 15 Web Portal<br/>apps/web]
+    subgraph Clients
+        Browser["Operators & Members"]
+        M2M["Service Clients (dlk_* Bearer Key)"]
     end
 
-    subgraph Control Plane Core
-        B -->|Sub-1ms Auth Check| D[(Redis Key Cache & Kill Switch)]
-        B -->|Persistent Ledger| E[(PostgreSQL Database)]
-        C -->|CRUD Keys & Audit| E
-        C -->|Publish Kill Signals| D
+    subgraph Portal["DevLab Portal"]
+        Web["Portal Web Console<br/>Next.js 15 (:3000)"]
+        API["Portal Control Plane API<br/>NestJS 11 (:4000)"]
+        Secret["GCP Secret Manager<br/>JWT_PRIVATE_KEY (RS256)"]
+        DB[("Neon PostgreSQL<br/>devlab_portal")]
+        Redis[("Upstash Redis (devlab-redis)<br/>REDIS_KEY_PREFIX: dev:portal: / prod:portal:")]
     end
 
-    subgraph Downstream Swarms
-        D -.->|Real-time Sync| O[OrchestrAI Gateway]
-        D -.->|Real-time Sync| F[FinAI Agent Gateway]
+    subgraph Consumers["Deployed Ecosystem Apps"]
+        FinAI["FinAI (fin-ai)<br/>Web :3001 | API :4001"]
+        Studio["DevLab AI Studio (ai-studio)<br/>Web :3002 | API :4002 | GW :8002"]
     end
+
+    Browser -->|HTTPS| Web
+    Web -->|REST / GraphQL / WebSocket| API
+    M2M -->|Validate Key| API
+    API -->|Sign RS256| Secret
+    API -->|Prisma 7| DB
+    API -->|TLS + Key Prefix| Redis
+    FinAI -.->|JWKS + SSO| API
+    Studio -.->|JWKS + M2M Validate| API
+    API -->|App Lifecycle Sync| Studio
 ```
 
-The web app consumes shared design-system components through `@devlab-portal/ui`. The UI
-package owns reusable presentation components, platform CSS utilities, theme/token imports, and Portal
-styles; `apps/web/src/app/globals.css` only imports the package stylesheet. Keep user-facing
-labels, notifications, and accessibility copy in modular dictionaries under
-`apps/web/src/lib/ui-copy/`.
+---
+
+## Key Features
+
+- **Asymmetric RS256 OIDC/JWKS Authority:** Signs JWTs using a persistent 2048-bit RSA keypair (`JWT_PRIVATE_KEY` in GCP Secret Manager), derives `kid` from `jose.calculateJwkThumbprint`, and supports `JWT_PREVIOUS_PUBLIC_KEY` for zero-downtime key rotation.
+- **Per-User App Access & Multi-Tenant RBAC:** Issues `apps`, `role`, `tenant_id`, and `email_verified` claims, with `EditMemberAccessModal` (`PATCH /api/v1/users/:id`) and shared `AppAccessChecklist`.
+- **SHA-256 M2M API Keys & Redis Cache:** Issues `dlk_*` keys with scoped permissions, rate limits, and Redis-backed validation/revocation (`REDIS_KEY_PREFIX` isolates `dev:portal:` and `prod:portal:` on shared Upstash `devlab-redis`).
+- **Dynamic App Branding (`AppAvatar`):** Probes `iconUrl` or `{originUrl}/favicon.ico` in the browser and falls back cleanly to colored monogram initials (`themeColor`).
+- **Contextual Technical Explainers (`PortalInfoDialog`):** In-app documentation dialogs across Apps, IAM, Team, Audit, and Settings/JWKS.
+- **Portal → AI Studio Sync:** Pushes registered app lifecycle changes to `AI_STUDIO_API_URL` via `apps-studio-sync.helper.ts`.
 
 ---
 
-## 🌟 Key Capabilities
-
-1. **Ultra-Low Latency NestJS API (`apps/api`)**:
-   - Modular NestJS pipeline validating inbound API keys, generating RS256 JWKS tokens, and exposing Apollo GraphQL.
-   - SHA-256 key hashing; zero plaintext key storage.
-2. **Sub-Millisecond Redis Kill-Switch Rail**:
-   - Synchronizes key revocations across distributed instances via Redis Pub/Sub (`app.state.changed`).
-   - Instantly blocks rogue agent sessions without waiting for database polling.
-3. **Next.js 15 Developer Portal (`apps/web`)**:
-   - Modern dashboard for creating API keys, setting rate limits, and viewing audit trails.
-   - Built with `@yuva-devlab/ui` design system components.
-4. **Prisma ORM & PostgreSQL (`prisma/`)**:
-   - Type-safe schema migrations for tenants, keys, audit logs, and rate limit tiers.
-5. **Process Supervisor & Host IDE Integration (`apps/api/src/modules/supervisor`)**:
-   - Detached process lifecycle management (`start`, `stop`, `restart`, `build`) with cross-platform tree kills.
-   - Circular log ring-buffer with real-time Socket.IO stream multiplexing.
-   - TCP port occupancy probing and HTTP readiness health checks.
-   - Host IDE Launcher bar in web UI: one-click workspace opening in Google Antigravity IDE, VS Code, or Cursor.
-
----
-
-## 🚀 Quick Start
-
-### 1. Install & Configure
+## Local Quickstart
 
 ```bash
-# Clone the repository
-git clone https://github.com/yuvadevlab/devlab-portal.git
-cd devlab-portal
+# 1. Install dependencies and generate Prisma client
+pnpm install
 
-# Configure each app independently
+# 2. Configure environment files
 cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env.local
 
-# Install dependencies
-pnpm install
-```
-
-### 2. Database Migration & Generation
-
-```bash
-# Generate Prisma Client
-pnpm db:generate
-
-# Push schema to PostgreSQL
+# 3. Push schema & seed initial tenant/admin data
 pnpm db:push
-```
+pnpm db:seed
 
-### 3. Run Development Servers
-
-```bash
-# Start both API (:4000) and Next.js Web Console (:3000)
+# 4. Run Portal Web (:3000) and Portal API (:4000)
 pnpm dev
+
+# 5. Typecheck and lint
+pnpm check
 ```
-
-### 4. Build & Typecheck
-
-```bash
-# Typecheck TypeScript packages
-pnpm typecheck
-
-# Build all applications
-pnpm build
-```
-
----
-
-## 📁 Repository Structure
-
-```
-devlab-portal/
-├── apps/
-│   ├── api/                    # NestJS modular control plane & OIDC JWKS discovery service
-│   │   ├── src/modules/        # Auth, keys, audit, apps, users, and platform modules
-│   │   └── src/prisma/         # Prisma client service with pg driver adapter
-│   └── web/                    # Next.js 15 administrative control plane UI
-├── packages/
-│   └── ui/                     # Portal UI facade backed by @yuva-devlab/ui
-├── prisma/                     # Database schema definitions & seed scripts
-│   ├── schema.prisma           # Tenants, ApiKeys, Users, and AuditEvents models
-│   ├── seed.ts                 # Database seeder execution script
-│   └── seed-data.ts            # Seed fixtures (tenants, super admin, navigation items)
-├── .agents/                    # Specialized AI agent definitions
-├── .husky/                     # Pre-commit & commit-msg hooks
-├── .vscode/                    # VS Code editor settings with watcher exclusions
-├── commitlint.config.ts        # Conventional commits configuration
-└── turbo.json                  # Turborepo task pipeline configuration
-```
-
----
-
-## Author & Attribution
-
-- **Author**: Yuva DevLab (`yuva.devlab@gmail.com`)
-- **License**: MIT
