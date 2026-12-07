@@ -10,7 +10,7 @@
 import React, { useState } from "react";
 import { Search, Bell, Sun, Moon, Grid2X2, ChevronDown } from "lucide-react";
 import { Button } from "@devlab-portal/ui";
-import { getNavIcon } from "@devlab-portal/ui";
+import { AppAvatar } from "./app-avatar";
 import { TabKey } from "@/lib/constants/enums";
 import { UI_COPY } from "@/lib/ui-copy";
 import type { AuditLog, UserMember } from "@/lib/api-client";
@@ -80,7 +80,6 @@ export const HeaderActions: React.FC<HeaderActionsProps> = ({
             </div>
             <div className="ecosystem-grid">
               {registeredApps.map((app) => {
-                const IconComponent = getNavIcon(app.iconUrl);
                 return (
                   <button
                     key={app.id || app.appId}
@@ -92,9 +91,13 @@ export const HeaderActions: React.FC<HeaderActionsProps> = ({
                     }}
                     title={`${app.name} (${app.originUrl})`}
                   >
-                    <div className="ecosystem-icon-wrapper">
-                      <IconComponent className="ecosystem-app-icon" />
-                    </div>
+                    <AppAvatar
+                      name={app.name}
+                      originUrl={app.originUrl}
+                      iconUrl={app.iconUrl}
+                      themeColor={app.themeColor}
+                      className="ecosystem-icon-wrapper"
+                    />
                     <span className="ecosystem-app-title">{app.name}</span>
                     <span className="ecosystem-app-sub">{app.appId}</span>
                   </button>

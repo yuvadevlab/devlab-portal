@@ -54,16 +54,17 @@ export class EventsGateway
       return;
     }
     const subscriber = this.redis.getSubscriber();
-    await subscriber.subscribe("app.state.changed", (err) => {
+    const channelName = this.redis.prefixChannel("app.state.changed");
+    await subscriber.subscribe(channelName, (err) => {
       if (err) {
-        this.logger.error("Failed to subscribe to 'app.state.changed' Redis channel", err);
+        this.logger.error(`Failed to subscribe to '${channelName}' Redis channel`, err);
       } else {
-        this.logger.info("Subscribed to Redis channel: 'app.state.changed'");
+        this.logger.info(`Subscribed to Redis channel: '${channelName}'`);
       }
     });
 
     subscriber.on("message", (channel, message) => {
-      if (channel === "app.state.changed") {
+      if (channel === channelName) {
         try {
           const payload = JSON.parse(message);
           this.server?.emit("app.state.changed", payload);
