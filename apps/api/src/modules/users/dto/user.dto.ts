@@ -4,7 +4,15 @@
  * @module @devlab/portal-api/users/dto
  */
 
-import { IsArray, IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString } from "class-validator";
+import {
+  IsArray,
+  IsBoolean,
+  IsEmail,
+  IsEnum,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+} from "class-validator";
 
 export enum UserRoleEnum {
   SUPER_ADMIN = "super_admin",
@@ -32,4 +40,23 @@ export class CreateUserDto {
   @IsString({ each: true })
   @IsOptional()
   allowedApps?: string[];
+}
+
+export class UpdateUserDto {
+  @IsString()
+  @IsOptional()
+  name?: string;
+
+  @IsEnum(UserRoleEnum)
+  @IsOptional()
+  role?: UserRoleEnum;
+
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  allowedApps?: string[];
+
+  @IsBoolean()
+  @IsOptional()
+  isActive?: boolean;
 }

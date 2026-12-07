@@ -208,3 +208,11 @@ export interface CreateUserPayload {
   role?: string;
   allowedApps?: string[];
 }
+
+/** Payload for updating a user member's role, app access, or status */
+export interface UpdateUserPayload {
+  name?: string;
+  role?: string;
+  allowedApps?: string[];
+  isActive?: boolean;
+}

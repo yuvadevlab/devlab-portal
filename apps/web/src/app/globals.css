@@ -17,3 +17,47 @@ body,
   --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono Variable", monospace;
 }
+
+@layer dl-app {
+  .portal-info-trigger {
+    color: var(--muted-foreground);
+    flex-shrink: 0;
+  }
+
+  .portal-info-trigger:hover {
+    color: var(--foreground);
+  }
+
+  .portal-info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .portal-info-item {
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background-color: color-mix(in oklch, var(--muted) 45%, var(--card));
+  }
+
+  .portal-info-item-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--foreground);
+    margin-bottom: 4px;
+  }
+
+  .portal-info-item-desc {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--muted-foreground);
+  }
+
+  .portal-heading-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+}

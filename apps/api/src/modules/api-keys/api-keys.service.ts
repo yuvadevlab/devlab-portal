@@ -26,7 +26,11 @@ export class ApiKeysService {
   /**
    * Generates a new high-entropy API key, stores SHA-256 hash, and returns raw key once.
    */
-  async createApiKey(userId: string, dto: CreateApiKeyDto) {
+  async createApiKey(
+    userId: string,
+    dto: CreateApiKeyDto,
+    actor?: { sub: string; role?: string; tenant_id?: string },
+  ) {
     const start = Date.now();
     this.logger.info(
       `[createApiKey] Creating API key "${dto.name}" for app="${dto.appId}" by user=${userId}`,
@@ -40,6 +44,15 @@ export class ApiKeysService {
     if (!app) {
       this.logger.warn(`[createApiKey] Registered app '${dto.appId}' not found`);
       throw new NotFoundException(`Registered app '${dto.appId}' not found`);
+    }
+
+    if (
+      actor &&
+      actor.role !== UserRole.SUPER_ADMIN &&
+      app.tenantId &&
+      app.tenantId !== actor.tenant_id
+    ) {
+      throw new ForbiddenException(`Access denied for application '${dto.appId}'`);
     }
 
     const randomEntropy = crypto.randomBytes(32).toString("hex");
@@ -213,6 +226,7 @@ export class ApiKeysService {
       name: record.name,
       appId: record.app.appId,
       appName: record.app.name,
+      tenantId: record.app.tenantId ?? null,
       scopes: record.scopes,
       rateLimitRpm: record.rateLimitRpm,
     };

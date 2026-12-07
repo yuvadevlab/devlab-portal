@@ -26,6 +26,7 @@ import {
 } from "@devlab-portal/ui";
 import { Heading } from "@devlab-portal/ui";
 import { IamMetrics } from "./iam-metrics";
+import { PortalInfoDialog } from "@/components/layout/portal-info-dialog";
 import { UI_COPY } from "@/lib/ui-copy";
 import type { ApiKey } from "@/features/iam/types";
 import type { RegisteredApp } from "@/lib/api-client";
@@ -78,10 +79,13 @@ export const ApiKeysTable: React.FC<ApiKeysTableProps> = ({
         description={UI_COPY.IAM.HEADER.DESCRIPTION}
         eyebrowLabel={UI_COPY.COMMON.HEADER.WORKSPACE}
       >
-        <Button onClick={onOpenGenerateModal}>
-          <Plus className="button-icon-prefix" />
-          {UI_COPY.IAM.HEADER.CREATE_BTN}
-        </Button>
+        <div className="portal-heading-actions">
+          <PortalInfoDialog content={UI_COPY.INFO.IAM} />
+          <Button onClick={onOpenGenerateModal}>
+            <Plus className="button-icon-prefix" />
+            {UI_COPY.IAM.HEADER.CREATE_BTN}
+          </Button>
+        </div>
       </Heading>
 
       <IamMetrics apiKeys={apiKeys} />

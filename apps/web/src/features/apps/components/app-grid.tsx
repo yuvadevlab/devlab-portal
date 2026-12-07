@@ -12,6 +12,7 @@ import { Plus } from "lucide-react";
 import { Button, SearchInput } from "@devlab-portal/ui";
 import { AppCard } from "./app-card";
 import { RecentActivity } from "./recent-activity";
+import { PortalInfoDialog } from "@/components/layout/portal-info-dialog";
 import { TabKey } from "@/lib/constants/enums";
 import { UI_COPY } from "@/lib/ui-copy";
 import type { RegisteredApp } from "@/features/apps/types";
@@ -78,6 +79,7 @@ export const AppGrid: React.FC<AppGridProps> = ({
         </div>
 
         <div className="app-toolbar-actions-group">
+          <PortalInfoDialog content={UI_COPY.INFO.APPS} />
           <div className="segmented">
             {environments.map((env) => (
               <Button

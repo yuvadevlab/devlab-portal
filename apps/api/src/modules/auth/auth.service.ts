@@ -4,7 +4,12 @@
  * @module @devlab/portal-api/auth
  */
 
-import { Injectable, UnauthorizedException, BadRequestException } from "@nestjs/common";
+import {
+  Injectable,
+  UnauthorizedException,
+  BadRequestException,
+  ForbiddenException,
+} from "@nestjs/common";
 import bcrypt from "bcryptjs";
 import crypto from "node:crypto";
 import { PrismaService } from "../../prisma/prisma.service";
@@ -56,6 +61,30 @@ export class AuthService {
   async login(dto: LoginDto) {
     const start = Date.now();
     const user = await this.validateUser(dto);
+
+    if (dto.appId?.trim()) {
+      const requestedApp = dto.appId.trim();
+      const isPrivileged = user.role === UserRole.SUPER_ADMIN || user.role === UserRole.ADMIN;
+      const app = await this.prisma.registeredApp.findFirst({
+        where: { OR: [{ appId: requestedApp }, { slug: requestedApp }] },
+      });
+      const canonicalAppId = app?.appId ?? requestedApp;
+      const hasAppAccess =
+        isPrivileged ||
+        user.allowedApps.includes("*") ||
+        user.allowedApps.includes(canonicalAppId) ||
+        user.allowedApps.includes(requestedApp) ||
+        (app?.slug ? user.allowedApps.includes(app.slug) : false);
+      if (!hasAppAccess) {
+        this.logger.warn(
+          `[login] Access denied for user ${user.id} (${user.email}) to app "${requestedApp}"`,
+        );
+        throw new ForbiddenException(
+          `Access denied: You do not have permission to access ${app?.name ?? requestedApp}. Contact your administrator.`,
+        );
+      }
+    }
+
     const token = await this.keypairService.signJwt(
       {
         sub: user.id,
@@ -65,6 +94,7 @@ export class AuthService {
         tenant_id: user.tenantId,
         tenant_slug: user.tenant?.slug,
         tenant_name: user.tenant?.name,
+        apps: user.allowedApps,
         type: "user_session",
       },
       { expiresIn: "8h", subject: user.id },
@@ -82,6 +112,7 @@ export class AuthService {
         email: user.email,
         name: user.name,
         role: user.role,
+        allowedApps: user.allowedApps,
         tenantId: user.tenantId,
         tenantSlug: user.tenant?.slug,
         tenantName: user.tenant?.name,

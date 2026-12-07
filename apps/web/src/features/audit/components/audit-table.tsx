@@ -28,6 +28,7 @@ import {
 import { Heading } from "@devlab-portal/ui";
 import { AuditMetrics } from "./audit-metrics";
 import { AuditInspectorDrawer } from "./audit-inspector-drawer";
+import { PortalInfoDialog } from "@/components/layout/portal-info-dialog";
 import { UI_COPY } from "@/lib/ui-copy";
 import { AuditAction } from "@/lib/constants/enums";
 import type { AuditLog } from "@/features/audit/types";
@@ -91,10 +92,13 @@ export const AuditTable: React.FC<AuditTableProps> = ({ logs }) => {
         description={UI_COPY.AUDIT.HEADER.DESCRIPTION}
         eyebrowLabel={UI_COPY.COMMON.HEADER.WORKSPACE}
       >
-        <Button variant="outline" onClick={exportLedger} className="export-ledger-btn">
-          <Download className="button-icon-prefix" />
-          {UI_COPY.AUDIT.HEADER.EXPORT_BTN}
-        </Button>
+        <div className="portal-heading-actions">
+          <PortalInfoDialog content={UI_COPY.INFO.AUDIT} />
+          <Button variant="outline" onClick={exportLedger} className="export-ledger-btn">
+            <Download className="button-icon-prefix" />
+            {UI_COPY.AUDIT.HEADER.EXPORT_BTN}
+          </Button>
+        </div>
       </Heading>
 
       <AuditMetrics logs={logs} />
