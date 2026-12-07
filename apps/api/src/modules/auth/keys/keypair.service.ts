@@ -6,11 +6,10 @@
 
 import { Injectable, OnModuleInit } from "@nestjs/common";
 import * as jose from "jose";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { Logger } from "@yuva-devlab/logger";
-
-export const DEVLAB_KEY_ID = "devlab-key-1";
 
 @Injectable()
 export class KeypairService implements OnModuleInit {
@@ -18,51 +17,82 @@ export class KeypairService implements OnModuleInit {
   private privateKey!: jose.CryptoKey | Uint8Array;
   private publicKey!: jose.CryptoKey | Uint8Array;
   private publicJwk!: jose.JWK;
+  private previousPublicJwk: jose.JWK | null = null;
   private publicPem = "";
+  private keyId = "";
 
   /**
-   * Loads existing RSA keypair from storage/env or generates a new 2048-bit keypair on startup.
+   * Loads existing RSA keypair from `JWT_PRIVATE_KEY` env, `.keys/` disk storage, or generates a new 2048-bit keypair.
    */
   async onModuleInit(): Promise<void> {
-    const keysDir = path.resolve(process.cwd(), ".keys");
-    const privateKeyPath = path.join(keysDir, "private.key");
+    const envPrivatePem = process.env.JWT_PRIVATE_KEY?.replace(/\\n/g, "\n").trim();
 
-    if (fs.existsSync(privateKeyPath)) {
-      this.logger.info("Loading existing RSA keypair from filesystem...");
-      const pem = fs.readFileSync(privateKeyPath, "utf-8");
-      this.privateKey = await jose.importPKCS8(pem, "RS256");
-      const publicKeyPath = path.join(keysDir, "public.key");
-      const pubPem = fs.readFileSync(publicKeyPath, "utf-8");
+    if (envPrivatePem) {
+      this.logger.info("Loading RSA keypair from JWT_PRIVATE_KEY environment secret...");
+      this.privateKey = await jose.importPKCS8(envPrivatePem, "RS256");
+      const pubPem = crypto
+        .createPublicKey(envPrivatePem)
+        .export({ type: "spki", format: "pem" })
+        .toString();
       this.publicKey = await jose.importSPKI(pubPem, "RS256");
       this.publicPem = pubPem;
     } else {
-      this.logger.info("Generating new RSA 2048-bit keypair for RS256 tokens...");
-      const pair = await jose.generateKeyPair("RS256", { modulusLength: 2048 });
-      this.privateKey = pair.privateKey;
-      this.publicKey = pair.publicKey;
+      const keysDir = path.resolve(process.cwd(), ".keys");
+      const privateKeyPath = path.join(keysDir, "private.key");
 
-      try {
-        fs.mkdirSync(keysDir, { recursive: true });
-        const pemPrivate = await jose.exportPKCS8(pair.privateKey);
-        const pemPublic = await jose.exportSPKI(pair.publicKey);
-        this.publicPem = pemPublic;
-        fs.writeFileSync(privateKeyPath, pemPrivate, "utf-8");
-        fs.writeFileSync(path.join(keysDir, "public.key"), pemPublic, "utf-8");
-        this.logger.info("Persisted generated RSA keypair to .keys directory.");
-      } catch (err) {
-        this.logger.warn("Could not persist keypair to disk, using in-memory keys:", err);
-        this.publicPem = await jose.exportSPKI(this.publicKey);
+      if (fs.existsSync(privateKeyPath)) {
+        this.logger.info("Loading existing RSA keypair from filesystem...");
+        const pem = fs.readFileSync(privateKeyPath, "utf-8");
+        this.privateKey = await jose.importPKCS8(pem, "RS256");
+        const publicKeyPath = path.join(keysDir, "public.key");
+        const pubPem = fs.readFileSync(publicKeyPath, "utf-8");
+        this.publicKey = await jose.importSPKI(pubPem, "RS256");
+        this.publicPem = pubPem;
+      } else {
+        this.logger.info("Generating new RSA 2048-bit keypair for RS256 tokens...");
+        const pair = await jose.generateKeyPair("RS256", { modulusLength: 2048 });
+        this.privateKey = pair.privateKey;
+        this.publicKey = pair.publicKey;
+
+        try {
+          fs.mkdirSync(keysDir, { recursive: true });
+          const pemPrivate = await jose.exportPKCS8(pair.privateKey);
+          const pemPublic = await jose.exportSPKI(pair.publicKey);
+          this.publicPem = pemPublic;
+          fs.writeFileSync(privateKeyPath, pemPrivate, "utf-8");
+          fs.writeFileSync(path.join(keysDir, "public.key"), pemPublic, "utf-8");
+          this.logger.info("Persisted generated RSA keypair to .keys directory.");
+        } catch (err) {
+          this.logger.warn("Could not persist keypair to disk, using in-memory keys:", err);
+          this.publicPem = await jose.exportSPKI(this.publicKey);
+        }
       }
     }
 
     const jwk = await jose.exportJWK(this.publicKey);
+    const thumbprint = await jose.calculateJwkThumbprint(jwk, "sha256");
+    this.keyId = `devlab-${thumbprint.slice(0, 12)}`;
     this.publicJwk = {
       ...jwk,
-      kid: DEVLAB_KEY_ID,
+      kid: this.keyId,
       use: "sig",
       alg: "RS256",
     };
-    this.logger.info(`RS256 JWKS initialized with key ID: ${DEVLAB_KEY_ID}`);
+
+    const prevPublicPem = process.env.JWT_PREVIOUS_PUBLIC_KEY?.replace(/\\n/g, "\n").trim();
+    if (prevPublicPem) {
+      const prevKey = await jose.importSPKI(prevPublicPem, "RS256");
+      const prevJwk = await jose.exportJWK(prevKey);
+      const prevThumb = await jose.calculateJwkThumbprint(prevJwk, "sha256");
+      this.previousPublicJwk = {
+        ...prevJwk,
+        kid: `devlab-${prevThumb.slice(0, 12)}`,
+        use: "sig",
+        alg: "RS256",
+      };
+    }
+
+    this.logger.info(`RS256 JWKS initialized with key ID: ${this.keyId}`);
   }
 
   /**
@@ -77,7 +107,7 @@ export class KeypairService implements OnModuleInit {
    */
   getPublicJwks(): { keys: jose.JWK[] } {
     return {
-      keys: [this.publicJwk],
+      keys: this.previousPublicJwk ? [this.publicJwk, this.previousPublicJwk] : [this.publicJwk],
     };
   }
 
@@ -90,7 +120,7 @@ export class KeypairService implements OnModuleInit {
   ): Promise<string> {
     const issuer = process.env.OIDC_ISSUER || "http://localhost:4000";
     let jwtBuilder = new jose.SignJWT(payload)
-      .setProtectedHeader({ alg: "RS256", kid: DEVLAB_KEY_ID })
+      .setProtectedHeader({ alg: "RS256", kid: this.keyId })
       .setIssuedAt()
       .setIssuer(issuer)
       .setExpirationTime(options.expiresIn || "1h");
