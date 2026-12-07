@@ -157,7 +157,15 @@ export class ApiKeysService {
       data: { isRevoked: true },
     });
 
-    await this.redis.getClient().del(`api_key:${key.keyHash}`);
+    if (this.redis.isAvailable()) {
+      try {
+        await this.redis.getClient().del(`api_key:${key.keyHash}`);
+      } catch (err) {
+        this.logger.warn(
+          `[revokeApiKey] Redis cache invalidation skipped: ${err instanceof Error ? err.message : String(err)}`,
+        );
+      }
+    }
 
     await this.prisma.auditLog.create({
       data: {
@@ -184,10 +192,18 @@ export class ApiKeysService {
     const keyHash = crypto.createHash("sha256").update(rawKey.trim()).digest("hex");
     const cacheKey = `api_key:${keyHash}`;
 
-    const cached = await this.redis.getClient().get(cacheKey);
-    if (cached) {
-      this.logger.info(`[validateApiKey] Cache hit for key hash ${keyHash.slice(0, 8)}`);
-      return JSON.parse(cached);
+    if (this.redis.isAvailable()) {
+      try {
+        const cached = await this.redis.getClient().get(cacheKey);
+        if (cached) {
+          this.logger.info(`[validateApiKey] Cache hit for key hash ${keyHash.slice(0, 8)}`);
+          return JSON.parse(cached);
+        }
+      } catch (err) {
+        this.logger.warn(
+          `[validateApiKey] Redis cache read skipped, falling back to DB: ${err instanceof Error ? err.message : String(err)}`,
+        );
+      }
     }
 
     const record = await this.prisma.apiKey.findUnique({
@@ -231,7 +247,15 @@ export class ApiKeysService {
       rateLimitRpm: record.rateLimitRpm,
     };
 
-    await this.redis.getClient().set(cacheKey, JSON.stringify(result), "EX", 300);
+    if (this.redis.isAvailable()) {
+      try {
+        await this.redis.getClient().set(cacheKey, JSON.stringify(result), "EX", 300);
+      } catch (err) {
+        this.logger.warn(
+          `[validateApiKey] Redis cache write skipped: ${err instanceof Error ? err.message : String(err)}`,
+        );
+      }
+    }
     this.logger.info(
       `[validateApiKey] Validated key "${record.name}" for app "${record.app.name}"`,
     );
