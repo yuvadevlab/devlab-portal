@@ -40,6 +40,14 @@ export class CreateUserDto {
   @IsString({ each: true })
   @IsOptional()
   allowedApps?: string[];
+
+  @IsString()
+  @IsOptional()
+  tenantId?: string;
+
+  @IsBoolean()
+  @IsOptional()
+  createIsolatedTenant?: boolean;
 }
 
 export class UpdateUserDto {

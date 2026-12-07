@@ -149,6 +149,7 @@ export class OAuthService {
       {
         sub: user.id,
         email: user.email,
+        email_verified: true,
         name: user.name,
         role: user.role,
         tenant_id: user.tenantId,
