@@ -60,4 +60,20 @@ body,
     align-items: center;
     gap: 8px;
   }
+
+  .app-avatar-img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    border-radius: 5px;
+  }
+
+  .app-avatar-initials {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    line-height: 1;
+    color: var(--app-color, var(--primary));
+    user-select: none;
+  }
 }

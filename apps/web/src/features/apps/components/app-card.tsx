@@ -18,7 +18,8 @@ import {
   Server,
   Terminal,
 } from "lucide-react";
-import { Button, getNavIcon } from "@devlab-portal/ui";
+import { Button } from "@devlab-portal/ui";
+import { AppAvatar } from "@/components/layout/app-avatar";
 import { UI_COPY } from "@/lib/ui-copy";
 import { AppStatus } from "@/lib/constants/enums";
 import type { RegisteredApp } from "@/features/apps/types";
@@ -98,7 +99,6 @@ export const AppCard: React.FC<AppCardProps> = ({
 
   const statusMeta = resolveStatusMeta();
   const appColor = app.themeColor?.trim();
-  const IconComponent = getNavIcon(app.iconUrl);
 
   return (
     <article
@@ -107,9 +107,13 @@ export const AppCard: React.FC<AppCardProps> = ({
     >
       {/* Top Header: Thematic Icon & Status Pulse */}
       <div className="app-card-top">
-        <div className="app-icon">
-          <IconComponent className="app-icon-svg" />
-        </div>
+        <AppAvatar
+          name={app.name}
+          originUrl={app.originUrl}
+          iconUrl={app.iconUrl}
+          themeColor={app.themeColor}
+          className="app-icon"
+        />
         <span className={statusMeta.cssClass}>
           <span
             className={`status-dot ${

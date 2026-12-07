@@ -15,17 +15,23 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
   private publisher!: Redis;
   private subscriber!: Redis;
   private isConnected = false;
+  private readonly keyPrefix = process.env.REDIS_KEY_PREFIX?.trim() || "";
 
   /**
    * Initializes Redis command, publisher, and subscriber connections with degraded mode fallback.
    */
   async onModuleInit(): Promise<void> {
     const redisUrl = process.env.REDIS_URL || "redis://localhost:6379";
-    this.logger.info(`Connecting to Redis at ${redisUrl}...`);
+    this.logger.info(
+      `Connecting to Redis${this.keyPrefix ? ` (prefix=${this.keyPrefix})` : ""}...`,
+    );
 
     const options = {
       lazyConnect: true,
+      enableReadyCheck: false,
       maxRetriesPerRequest: 1,
+      ...(this.keyPrefix ? { keyPrefix: this.keyPrefix } : {}),
+      ...(redisUrl.startsWith("rediss://") ? { tls: {} } : {}),
       retryStrategy: (times: number) => {
         if (times > 3) return null;
         return Math.min(times * 500, 2000);
@@ -96,6 +102,11 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     return this.subscriber;
   }
 
+  /** Returns the configured namespace prefix for keys and pub/sub channels. */
+  prefixChannel(channel: string): string {
+    return `${this.keyPrefix}${channel}`;
+  }
+
   /**
    * Resiliently publishes a message to a Redis topic.
    */
@@ -104,6 +115,6 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
       this.logger.warn(`[publish] Redis unavailable — skipped publishing to "${channel}"`);
       return 0;
     }
-    return this.publisher.publish(channel, message);
+    return this.publisher.publish(this.prefixChannel(channel), message);
   }
 }

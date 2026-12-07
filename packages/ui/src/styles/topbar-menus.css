@@ -132,11 +132,6 @@
     font-weight: 500;
   }
 
-  .ecosystem-app-icon {
-    width: 16px;
-    height: 16px;
-  }
-
   .ecosystem-empty-msg {
     color: var(--muted-foreground);
     grid-column: span 2;
