@@ -15,21 +15,25 @@
 5. **Route Grouping**: All authentication pages must be placed under `app/(auth)/...`.
 
 6. **Feature-Scoped TanStack Query Hook Encapsulation**:
+
    - Direct inline calls to `useQuery`, `useMutation`, or raw `apiClient`/`fetch` calls inside UI components are strictly forbidden.
    - All server state queries, mutations, query keys, and SSR prefetch helpers must be encapsulated in dedicated files under `features/<feature>/api/` (e.g., `get-<resource>.ts`, `create-<resource>.ts`).
    - Each hook module must export: canonical `<resource>QueryKey()`, custom hook `use<Resource>Query()` or `use<Action>Mutation()`, and optional `prefetch<Resource>()`.
    - UI components must exclusively consume these exported custom hooks.
 
 7. **Zero Hardcoded Strings & UI Copy Catalogs**:
+
    - Direct inline hardcoded strings for user-facing UI text (labels, buttons, tooltips, error banners, modal descriptions) are strictly forbidden.
    - All UI copy must be defined and centralized in `apps/web/src/lib/ui-copy/` catalogs (e.g. `apps.ts`, `auth.ts`, `common.ts`).
 
 8. **Enums Over Raw String Unions (Change Resilience)**:
+
    - Avoid declaring types as raw string literal unions (e.g. `type Status = "ACTIVE" | "INACTIVE"`).
    - Always declare TypeScript `enum`s or key-value object dictionaries (`as const`).
    - Updating an underlying string value only requires changing the enum definition, leaving consumer code intact.
 
 9. **URL Query Parameters & Route Keys Centralization**:
+
    - Raw query string fragments (e.g. `"?redirect="`, `"?app="`, `"token"`) are strictly prohibited in application code.
    - Use centralized enums such as `AuthQueryParamKey` from `@/lib/constants/enums` and build URLs using `URLSearchParams` or typed route helpers.
 
