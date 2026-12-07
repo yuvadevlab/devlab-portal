@@ -21,6 +21,8 @@ import { Logger } from "@yuva-devlab/logger";
 import { AppsHealthService } from "./apps-health.service";
 import { buildAppUpdateData } from "./apps-update.helper";
 import { provisionClientSecret } from "./apps-crypto.helper";
+import { syncAppToAiStudio } from "./apps-studio-sync.helper";
+import { KeypairService } from "../auth/keys/keypair.service";
 import { SupervisorService } from "../supervisor/supervisor.service";
 
 @Injectable()
@@ -33,6 +35,7 @@ export class AppsService {
     private readonly eventsGateway: EventsGateway,
     private readonly supervisorService: SupervisorService,
     private readonly healthService: AppsHealthService,
+    private readonly keypairService: KeypairService,
   ) {}
 
   /**
@@ -146,6 +149,7 @@ export class AppsService {
     this.logger.info(
       `[createApp] App "${app.name}" registered in tenant="${actor.tenant_id ?? "none"}" (${duration}ms)`,
     );
+    void syncAppToAiStudio(app, this.keypairService, this.logger);
     return { ...app, clientSecret: rawSecret };
   }
 
@@ -200,6 +204,7 @@ export class AppsService {
     this.logger.info(
       `[updateAppSettings] App "${updated.appId}" settings updated successfully (${duration}ms)`,
     );
+    void syncAppToAiStudio(updated, this.keypairService, this.logger);
     return updated;
   }
 
@@ -270,6 +275,7 @@ export class AppsService {
     this.logger.info(
       `[updateAppStatus] Kill-switch toggled for "${app.name}": isActive=${updated.isActive} (${duration}ms)`,
     );
+    void syncAppToAiStudio(updated, this.keypairService, this.logger);
     return updated;
   }
 }

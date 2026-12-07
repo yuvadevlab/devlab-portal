@@ -7,7 +7,9 @@
 import {
   Controller,
   Get,
+  Patch,
   Post,
+  Param,
   Body,
   UseGuards,
   HttpCode,
@@ -16,7 +18,7 @@ import {
 } from "@nestjs/common";
 import { UsersService } from "./users.service";
 import { AuthGuard } from "../auth/auth.guard";
-import { CreateUserDto } from "./dto/user.dto";
+import { CreateUserDto, UpdateUserDto } from "./dto/user.dto";
 import { CurrentUser } from "../../common/decorators/current-user.decorator";
 import { Logger } from "@yuva-devlab/logger";
 
@@ -51,5 +53,22 @@ export class UsersController {
     }
     this.logger.info(`[createUser] Inviting user "${dto.email}" by actor=${user.sub}`);
     return this.usersService.createUser(dto, user);
+  }
+
+  /**
+   * Updates an existing team member's role, allowedApps, or active status (tenant-scoped).
+   */
+  @Patch(":id")
+  @UseGuards(AuthGuard)
+  async updateUser(
+    @Param("id") id: string,
+    @Body() dto: UpdateUserDto,
+    @CurrentUser() user: { sub: string; role?: string; tenant_id?: string },
+  ) {
+    if (!user?.sub) {
+      throw new UnauthorizedException("Authenticated user identifier is required");
+    }
+    this.logger.info(`[updateUser] Updating user "${id}" by actor=${user.sub}`);
+    return this.usersService.updateUser(id, dto, user);
   }
 }

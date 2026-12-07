@@ -34,11 +34,14 @@ export class ApiKeysController {
    */
   @Post()
   @UseGuards(AuthGuard)
-  async createApiKey(@CurrentUser() user: { sub: string }, @Body() dto: CreateApiKeyDto) {
+  async createApiKey(
+    @CurrentUser() user: { sub: string; role?: string; tenant_id?: string },
+    @Body() dto: CreateApiKeyDto,
+  ) {
     this.logger.info(
       `[createApiKey] Generating key "${dto.name}" for app="${dto.appId}" by actor=${user?.sub}`,
     );
-    return this.apiKeysService.createApiKey(user.sub, dto);
+    return this.apiKeysService.createApiKey(user.sub, dto, user);
   }
 
   /**

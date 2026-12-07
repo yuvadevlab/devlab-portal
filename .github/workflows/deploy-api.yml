@@ -1,4 +1,5 @@
-name: Deploy Portal API to Google Cloud Run
+name: 🚢 Deploy Portal API to Google Cloud Run
+run-name: "🚢 Deploy Portal API [${{ github.ref_name == 'main' && 'PROD' || 'DEV' }}] — ${{ github.ref_name }}"
 
 on:
   push:

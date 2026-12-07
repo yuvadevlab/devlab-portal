@@ -10,6 +10,7 @@
 import React from "react";
 import { LockKeyhole, Radio, ShieldCheck, Globe } from "lucide-react";
 import { CopyButton, Heading } from "@devlab-portal/ui";
+import { PortalInfoDialog } from "@/components/layout/portal-info-dialog";
 import { UI_COPY } from "@/lib/ui-copy";
 import { API_ROUTES } from "@/lib/constants/routes";
 import {
@@ -72,15 +73,20 @@ export const JwksViewer: React.FC<JwksViewerProps> = ({ jwks, oidc, telemetry })
         title={UI_COPY.SETTINGS.HEADER.TITLE}
         description={UI_COPY.SETTINGS.HEADER.DESCRIPTION}
         eyebrowLabel={UI_COPY.COMMON.HEADER.WORKSPACE}
-      />
+      >
+        <PortalInfoDialog content={UI_COPY.INFO.SETTINGS} />
+      </Heading>
 
       <div className="settings-layout">
         {/* Left Column: Signing Keys & Identity Configuration */}
         <div>
           <section className="settings-section settings-section-first">
-            <div className="settings-card-header">
-              <LockKeyhole className="settings-header-icon" />
-              <span className="tag">{keyTag}</span>
+            <div className="settings-card-header-spread">
+              <div className="settings-card-header">
+                <LockKeyhole className="settings-header-icon" />
+                <span className="tag">{keyTag}</span>
+              </div>
+              <PortalInfoDialog content={UI_COPY.INFO.SETTINGS_KEYS} />
             </div>
             <h2>{UI_COPY.SETTINGS.KEYS.TITLE}</h2>
             <p>{UI_COPY.SETTINGS.KEYS.DESCRIPTION}</p>
@@ -120,8 +126,11 @@ export const JwksViewer: React.FC<JwksViewerProps> = ({ jwks, oidc, telemetry })
         <div>
           <section className="settings-section settings-section-first">
             <div className="settings-card-header-spread">
-              <Radio className="settings-header-icon" />
-              <span className="tag">{UI_COPY.SETTINGS.TELEMETRY.TAG}</span>
+              <div className="settings-card-header">
+                <Radio className="settings-header-icon" />
+                <span className="tag">{UI_COPY.SETTINGS.TELEMETRY.TAG}</span>
+              </div>
+              <PortalInfoDialog content={UI_COPY.INFO.SETTINGS_TELEMETRY} />
             </div>
             <h2>{UI_COPY.SETTINGS.TELEMETRY.TITLE}</h2>
             <p>{UI_COPY.SETTINGS.TELEMETRY.DESCRIPTION}</p>

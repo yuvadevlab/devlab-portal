@@ -24,6 +24,7 @@ import type {
   UpdateAppSettingsPayload,
   CreateApiKeyPayload,
   CreateUserPayload,
+  UpdateUserPayload,
   ApiKey,
   AuditLog,
   UserMember,
@@ -218,6 +219,12 @@ export const api = {
   createUser: (payload: CreateUserPayload): Promise<UserMember> =>
     fetchJson<UserMember>(API_ROUTES.USERS, {
       method: HttpMethod.POST,
+      body: JSON.stringify(payload),
+    }),
+
+  updateUser: (id: string, payload: UpdateUserPayload): Promise<UserMember> =>
+    fetchJson<UserMember>(API_ROUTES.USER_BY_ID(id), {
+      method: HttpMethod.PATCH,
       body: JSON.stringify(payload),
     }),
 

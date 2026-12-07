@@ -4,12 +4,17 @@
  * @module @devlab/portal-api/users
  */
 
-import { Injectable, ConflictException, ForbiddenException } from "@nestjs/common";
+import {
+  Injectable,
+  ConflictException,
+  ForbiddenException,
+  NotFoundException,
+} from "@nestjs/common";
 import type { Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { PrismaService } from "../../prisma/prisma.service";
 import crypto from "crypto";
-import { CreateUserDto, UserRoleEnum } from "./dto/user.dto";
+import { CreateUserDto, UpdateUserDto, UserRoleEnum } from "./dto/user.dto";
 import { UserRole, AuditAction, AuditTargetType } from "../../common/constants/enums";
 import { buildResetPasswordUrl } from "../../common/constants/routes";
 import { RedisService } from "../redis/redis.service";
@@ -89,6 +94,26 @@ export class UsersService {
     const tempPassword = "DevLab@TempPassword2026!";
     const passwordHash = await bcrypt.hash(tempPassword, 10);
 
+    let targetTenantId: string | null = actor.tenant_id ?? null;
+    if (isSuperAdmin && dto.createIsolatedTenant) {
+      const slugBase = dto.name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "")
+        .slice(0, 32);
+      const uniqueSuffix = crypto.randomBytes(3).toString("hex");
+      const tenant = await this.prisma.tenant.create({
+        data: {
+          name: `${dto.name.trim()} Workspace`,
+          slug: `${slugBase || "tenant"}-${uniqueSuffix}`,
+        },
+        select: { id: true },
+      });
+      targetTenantId = tenant.id;
+    } else if (isSuperAdmin && dto.tenantId) {
+      targetTenantId = dto.tenantId;
+    }
+
     const user = await this.prisma.user.create({
       data: {
         email: dto.email.toLowerCase().trim(),
@@ -98,7 +123,81 @@ export class UsersService {
         passwordHash,
         isActive: true,
         allowedApps: dto.allowedApps ?? [],
-        tenantId: actor.tenant_id ?? null,
+        tenantId: targetTenantId,
+      },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        avatarUrl: true,
+        allowedApps: true,
+        tenantId: true,
+        isActive: true,
+        createdAt: true,
+      },
+    });
+
+    await this.prisma.auditLog.create({
+      data: {
+        action: AuditAction.USER_INVITED,
+        actorId: actor.sub,
+        targetType: AuditTargetType.USER,
+        targetId: user.id,
+        metadata: { email: user.email, role: user.role, tenantId: targetTenantId },
+      },
+    });
+
+    const inviteToken = crypto.randomBytes(32).toString("hex");
+    await this.redis.getClient().set(`auth:reset:${inviteToken}`, user.id, "EX", 86400 * 7);
+    const inviteUrl = buildResetPasswordUrl({ token: inviteToken, welcome: true });
+
+    const duration = Date.now() - start;
+    this.logger.info(
+      `[createUser] User "${user.email}" created (${user.role}) in tenant "${targetTenantId ?? "none"}" (${duration}ms)`,
+    );
+
+    return {
+      ...user,
+      inviteToken,
+      inviteUrl,
+    };
+  }
+
+  /**
+   * Updates an existing user's role, allowedApps, or active status within the caller's tenant.
+   */
+  async updateUser(
+    id: string,
+    dto: UpdateUserDto,
+    actor: { sub: string; role?: string; tenant_id?: string },
+  ) {
+    const isSuperAdmin = actor.role === UserRole.SUPER_ADMIN;
+    const isAdmin = actor.role === UserRole.ADMIN;
+    if (!isSuperAdmin && !isAdmin) {
+      throw new ForbiddenException("Only organization administrators can update member access");
+    }
+
+    const existing = await this.prisma.user.findUnique({ where: { id } });
+    if (!existing) {
+      throw new NotFoundException(`User "${id}" not found`);
+    }
+
+    if (!isSuperAdmin && existing.tenantId !== actor.tenant_id) {
+      throw new ForbiddenException("Cannot modify users outside your organization tenant");
+    }
+
+    if (!isSuperAdmin && dto.role === UserRoleEnum.SUPER_ADMIN) {
+      throw new ForbiddenException("Only a super_admin can assign the super_admin role");
+    }
+
+    const updated = await this.prisma.user.update({
+      where: { id },
+      data: {
+        ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
+        ...(dto.role !== undefined ? { role: dto.role as unknown as UserRoleEnum } : {}),
+        ...(dto.allowedApps !== undefined ? { allowedApps: dto.allowedApps } : {}),
+        ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
       },
       select: {
         id: true,
@@ -114,27 +213,22 @@ export class UsersService {
 
     await this.prisma.auditLog.create({
       data: {
-        action: AuditAction.USER_INVITED,
+        action: AuditAction.USER_UPDATED,
         actorId: actor.sub,
         targetType: AuditTargetType.USER,
-        targetId: user.id,
-        metadata: { email: user.email, role: user.role, tenantId: actor.tenant_id },
+        targetId: updated.id,
+        metadata: JSON.parse(
+          JSON.stringify({
+            email: updated.email,
+            role: updated.role,
+            allowedApps: updated.allowedApps,
+            isActive: updated.isActive,
+          }),
+        ),
       },
     });
 
-    const inviteToken = crypto.randomBytes(32).toString("hex");
-    await this.redis.getClient().set(`auth:reset:${inviteToken}`, user.id, "EX", 86400 * 7);
-    const inviteUrl = buildResetPasswordUrl({ token: inviteToken, welcome: true });
-
-    const duration = Date.now() - start;
-    this.logger.info(
-      `[createUser] User "${user.email}" created (${user.role}) in tenant "${actor.tenant_id ?? "none"}" (${duration}ms)`,
-    );
-
-    return {
-      ...user,
-      inviteToken,
-      inviteUrl,
-    };
+    this.logger.info(`[updateUser] Updated user "${updated.email}" (${updated.id})`);
+    return updated;
   }
 }
