@@ -30,12 +30,10 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
       lazyConnect: true,
       enableReadyCheck: false,
       maxRetriesPerRequest: 1,
+      keepAlive: 30_000,
       ...(this.keyPrefix ? { keyPrefix: this.keyPrefix } : {}),
       ...(redisUrl.startsWith("rediss://") ? { tls: {} } : {}),
-      retryStrategy: (times: number) => {
-        if (times > 3) return null;
-        return Math.min(times * 500, 2000);
-      },
+      retryStrategy: (times: number) => Math.min(times * 500, 10_000),
     };
 
     this.client = new Redis(redisUrl, options);
@@ -45,6 +43,12 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     const errorHandler = (role: string) => (err: Error) => {
       this.logger.warn(`Redis ${role} client error: ${err.message}`);
     };
+    this.client.on("ready", () => {
+      this.isConnected = true;
+    });
+    this.client.on("end", () => {
+      this.isConnected = false;
+    });
     this.client.on("error", errorHandler("command"));
     this.publisher.on("error", errorHandler("publisher"));
     this.subscriber.on("error", errorHandler("subscriber"));
