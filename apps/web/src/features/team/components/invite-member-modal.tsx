@@ -13,14 +13,12 @@ import {
   Button,
   Input,
   Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
   DialogBody,
+  DialogContent,
   DialogFooter,
   toast,
 } from "@devlab-portal/ui";
+import { PortalDialogHeader } from "@/components/layout/portal-dialog-header";
 import { UI_COPY } from "@/lib/ui-copy";
 import { UserRole } from "@/lib/constants/enums";
 import type { RegisteredApp } from "@/lib/api-client";
@@ -133,19 +131,11 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
       <DialogContent size="md">
-        <DialogHeader>
-          <div className="modal-header-row">
-            <div className="modal-header-icon-box primary">
-              <Users className="modal-header-icon" />
-            </div>
-            <div>
-              <DialogTitle className="modal-title-bold">{UI_COPY.TEAM.MODAL.TITLE}</DialogTitle>
-              <DialogDescription className="modal-desc">
-                {UI_COPY.TEAM.MODAL.DESCRIPTION}
-              </DialogDescription>
-            </div>
-          </div>
-        </DialogHeader>
+        <PortalDialogHeader
+          icon={Users}
+          title={UI_COPY.TEAM.MODAL.TITLE}
+          description={UI_COPY.TEAM.MODAL.DESCRIPTION}
+        />
 
         <DialogBody className="modal-body-padded">
           {/* Success banner */}

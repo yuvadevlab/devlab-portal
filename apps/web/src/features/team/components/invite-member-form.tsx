@@ -16,8 +16,8 @@ import {
   SelectValue,
   SelectContent,
   SelectItem,
-  Checkbox,
 } from "@devlab-portal/ui";
+import { AppAccessChecklist } from "./app-access-checklist";
 import { UI_COPY } from "@/lib/ui-copy";
 import { UserRole } from "@/lib/constants/enums";
 import type { RegisteredApp } from "@/lib/api-client";
@@ -67,24 +67,6 @@ export const InviteMemberForm: React.FC<InviteMemberFormProps> = ({
   setAllowedApps,
   onSubmit,
 }) => {
-  /**
-   * Toggles inclusion of an application identifier in the member entitlement list.
-   *
-   * @param appId - Target platform application identifier from the database
-   * @param checked - Whether the application access checkbox is active
-   */
-  const toggleApp = (appId: string, checked: boolean) => {
-    // If checked, append app identifier to allowed list if not already present
-    if (checked) {
-      if (!allowedApps.includes(appId)) {
-        setAllowedApps([...allowedApps, appId]);
-      }
-    } else {
-      // If unchecked, filter out the app identifier from allowed list
-      setAllowedApps(allowedApps.filter((a) => a !== appId));
-    }
-  };
-
   return (
     <form id="invite-member-form" onSubmit={onSubmit} className="settings-form-stack">
       {/* Invitee Full Name */}
@@ -138,25 +120,7 @@ export const InviteMemberForm: React.FC<InviteMemberFormProps> = ({
       </div>
 
       {/* Scoped App Access Checklist */}
-      <div className="form-field-group">
-        <Label className="form-field-label">{UI_COPY.TEAM.MODAL.APPLICATIONS_LABEL}</Label>
-        <p className="form-field-hint">{UI_COPY.TEAM.MODAL.APPLICATIONS_DESCRIPTION}</p>
-        <div className="invite-apps-grid">
-          {apps.length === 0 ? (
-            <p className="invite-apps-empty">{UI_COPY.TEAM.MODAL.NO_APPLICATIONS}</p>
-          ) : (
-            apps.map((app) => (
-              <label key={app.id || app.appId} className="invite-app-item">
-                <Checkbox
-                  checked={allowedApps.includes(app.appId)}
-                  onCheckedChange={(checked) => toggleApp(app.appId, !!checked)}
-                />
-                <span className="invite-app-name">{app.name}</span>
-              </label>
-            ))
-          )}
-        </div>
-      </div>
+      <AppAccessChecklist apps={apps} selectedApps={allowedApps} onChange={setAllowedApps} />
     </form>
   );
 };

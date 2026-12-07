@@ -74,6 +74,15 @@ export const TEAM_COPY = {
   APP_ACCESS: {
     STATUS_FOR: (name: string) => `Status for ${name}`,
     REMOVE_MEMBER: (name: string) => `Remove ${name}`,
+    MANAGE_APPS_FOR: (name: string) => `Manage app access for ${name}`,
+    MANAGE_APPS_CTA: "Apps",
+    EDIT_MODAL_TITLE: "Manage Application Access",
+    EDIT_MODAL_DESC: (email: string) => `Grant or revoke application access for ${email}`,
+    ALL_APPS_OPTION: "All Apps (*)",
+    SAVE_ACCESS: "Save Access",
+    SAVING_ACCESS: "Saving...",
+    UPDATED_TOAST: "Member access updated.",
+    UPDATE_FAILED_TOAST: "Failed to update member access.",
   },
   ROLES: {
     SUPER_ADMIN: "super_admin",

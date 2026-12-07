@@ -6,3 +6,4 @@
 
 export { teamMembersQueryKey, useTeamMembersQuery, prefetchTeamMembers } from "./get-team-members";
 export { useInviteMemberMutation, useInviteMember } from "./invite-member";
+export { useUpdateMemberMutation, useUpdateMember } from "./update-member";

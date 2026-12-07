@@ -14,6 +14,7 @@ import { SETTINGS_COPY } from "./settings";
 import { AUTH_COPY } from "./auth";
 import { DASHBOARD_COPY } from "./dashboard";
 import { MARKETING_COPY } from "./marketing";
+import { INFO_COPY } from "./info";
 
 export * from "./common";
 export * from "./apps";
@@ -24,6 +25,7 @@ export * from "./settings";
 export * from "./auth";
 export * from "./dashboard";
 export * from "./marketing";
+export * from "./info";
 
 /** Master dictionary of all user-facing UI text strings */
 export const UI_COPY = {
@@ -36,6 +38,7 @@ export const UI_COPY = {
   AUTH: AUTH_COPY,
   DASHBOARD: DASHBOARD_COPY,
   MARKETING: MARKETING_COPY,
+  INFO: INFO_COPY,
 } as const;
 
 export type UiCopyCatalog = typeof UI_COPY;

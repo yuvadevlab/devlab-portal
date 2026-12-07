@@ -50,6 +50,7 @@ export const API_ROUTES = {
   AUDIT_LOGS: (limit = 50, offset = 0) =>
     `/api/v1/audit-logs?limit=${encodeURIComponent(limit)}&offset=${encodeURIComponent(offset)}`,
   USERS: "/api/v1/users",
+  USER_BY_ID: (id: string) => `/api/v1/users/${id}`,
   JWKS: "/.well-known/jwks.json",
   OPENID_CONFIG: "/.well-known/openid-configuration",
 } as const;

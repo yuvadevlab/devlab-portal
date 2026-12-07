@@ -49,3 +49,22 @@ export class CreateUserDto {
   @IsOptional()
   createIsolatedTenant?: boolean;
 }
+
+export class UpdateUserDto {
+  @IsString()
+  @IsOptional()
+  name?: string;
+
+  @IsEnum(UserRoleEnum)
+  @IsOptional()
+  role?: UserRoleEnum;
+
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  allowedApps?: string[];
+
+  @IsBoolean()
+  @IsOptional()
+  isActive?: boolean;
+}

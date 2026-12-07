@@ -8,7 +8,7 @@
  */
 
 import React, { useState } from "react";
-import { UserPlus, Trash2 } from "lucide-react";
+import { UserPlus, Trash2, KeyRound } from "lucide-react";
 import {
   Button,
   SearchInput,
@@ -25,13 +25,17 @@ import {
   TableHead,
   TableRow,
   TableCell,
+  toast,
 } from "@devlab-portal/ui";
 import { Heading } from "@devlab-portal/ui";
 import { RoleHierarchy } from "./role-hierarchy";
+import { EditMemberAccessModal } from "./edit-member-access-modal";
+import { PortalInfoDialog } from "@/components/layout/portal-info-dialog";
 import { UI_COPY } from "@/lib/ui-copy";
 import { UserRole, AppAccessScope } from "@/lib/constants/enums";
 import type { RegisteredApp } from "@/lib/api-client";
 import { useAppsQuery } from "@/features/apps/api";
+import { useUpdateMember } from "@/features/team/api";
 import type { UserMember } from "@/features/team/types";
 
 /**
@@ -59,9 +63,20 @@ export const TeamTable: React.FC<TeamTableProps> = ({
   onOpenInviteModal,
 }) => {
   const [search, setSearch] = useState("");
+  const [editingMember, setEditingMember] = useState<UserMember | null>(null);
 
   const { data: queriedApps = [] } = useAppsQuery();
+  const updateMember = useUpdateMember();
   const resolvedApps = propApps && propApps.length > 0 ? propApps : queriedApps;
+
+  const handleMemberUpdate = async (id: string, payload: { role?: string; isActive?: boolean }) => {
+    try {
+      await updateMember.mutateAsync({ id, payload });
+      toast.success(UI_COPY.TEAM.APP_ACCESS.UPDATED_TOAST);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : UI_COPY.TEAM.APP_ACCESS.UPDATE_FAILED_TOAST);
+    }
+  };
 
   /**
    * Resolves application identifier to user-friendly display name.
@@ -112,10 +127,13 @@ export const TeamTable: React.FC<TeamTableProps> = ({
         description={UI_COPY.TEAM.HEADER.DESCRIPTION}
         eyebrowLabel={UI_COPY.COMMON.HEADER.WORKSPACE}
       >
-        <Button onClick={onOpenInviteModal}>
-          <UserPlus className="button-icon-prefix" />
-          {UI_COPY.TEAM.HEADER.INVITE_BTN}
-        </Button>
+        <div className="portal-heading-actions">
+          <PortalInfoDialog content={UI_COPY.INFO.TEAM} />
+          <Button onClick={onOpenInviteModal}>
+            <UserPlus className="button-icon-prefix" />
+            {UI_COPY.TEAM.HEADER.INVITE_BTN}
+          </Button>
+        </div>
       </Heading>
 
       <RoleHierarchy />
@@ -182,7 +200,11 @@ export const TeamTable: React.FC<TeamTableProps> = ({
                   {/* Role */}
                   <TableCell>
                     <div className="member-role-select-wrap">
-                      <Select value={m.role} disabled={isSelf} onValueChange={() => {}}>
+                      <Select
+                        value={m.role}
+                        disabled={isSelf || updateMember.isPending}
+                        onValueChange={(role) => void handleMemberUpdate(m.id, { role })}
+                      >
                         <SelectTrigger className="member-role-select-trigger">
                           <SelectValue />
                         </SelectTrigger>
@@ -206,8 +228,10 @@ export const TeamTable: React.FC<TeamTableProps> = ({
                       <Checkbox
                         id={`status-${m.id}`}
                         checked={m.isActive}
-                        disabled={isSelf}
-                        onCheckedChange={() => {}}
+                        disabled={isSelf || updateMember.isPending}
+                        onCheckedChange={(checked) =>
+                          void handleMemberUpdate(m.id, { isActive: Boolean(checked) })
+                        }
                         aria-label={UI_COPY.TEAM.APP_ACCESS.STATUS_FOR(m.name)}
                       />
                       <Label
@@ -221,6 +245,16 @@ export const TeamTable: React.FC<TeamTableProps> = ({
 
                   {/* Action */}
                   <TableCell className="cell-actions">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={isSelf}
+                      onClick={() => setEditingMember(m)}
+                      aria-label={UI_COPY.TEAM.APP_ACCESS.MANAGE_APPS_FOR(m.name)}
+                    >
+                      <KeyRound className="btn-icon-xs" />
+                      <span>{UI_COPY.TEAM.APP_ACCESS.MANAGE_APPS_CTA}</span>
+                    </Button>
                     <Button
                       variant="ghost"
                       size="icon"
@@ -237,6 +271,12 @@ export const TeamTable: React.FC<TeamTableProps> = ({
           </TableBody>
         </Table>
       </div>
+
+      <EditMemberAccessModal
+        member={editingMember}
+        apps={resolvedApps}
+        onClose={() => setEditingMember(null)}
+      />
     </>
   );
 };
