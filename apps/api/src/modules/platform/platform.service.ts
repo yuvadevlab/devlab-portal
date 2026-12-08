@@ -45,7 +45,8 @@ export class PlatformService {
     );
 
     const where: Prisma.TenantWhereInput = { isActive: true };
-    if (!isSuperAdmin && tenantId) {
+    if (!isSuperAdmin) {
+      if (!tenantId) return [];
       where.id = tenantId;
     }
 

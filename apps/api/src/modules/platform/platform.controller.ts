@@ -16,14 +16,18 @@ import {
   HttpStatus,
   UseGuards,
 } from "@nestjs/common";
+import { UserRole } from "../../common/constants/enums";
+import { API_CONTROLLER_ROUTES } from "../../common/constants/routes";
 import { CurrentUser } from "../../common/decorators/current-user.decorator";
+import { Roles } from "../../common/decorators/roles.decorator";
 import { AuthGuard } from "../auth/auth.guard";
+import { RolesGuard } from "../auth/roles.guard";
 import { PlatformService } from "./platform.service";
 import { PlatformAppStatusService } from "./platform-app-status.service";
 import { CreateTenantDto } from "./dto/tenant.dto";
 import { Logger } from "@yuva-devlab/logger";
 
-@Controller("api/v1/platform")
+@Controller(API_CONTROLLER_ROUTES.PLATFORM.BASE)
 export class PlatformController {
   private readonly logger = new Logger("PlatformController");
 
@@ -35,7 +39,7 @@ export class PlatformController {
   /**
    * Retrieves operational kill-switch and lifecycle status for a registered application.
    */
-  @Get(["apps/:appId/status", "status/:appId"])
+  @Get([API_CONTROLLER_ROUTES.PLATFORM.APP_STATUS, API_CONTROLLER_ROUTES.PLATFORM.STATUS_BY_APP])
   @HttpCode(HttpStatus.OK)
   async getAppStatus(@Param("appId") appId: string) {
     this.logger.info(`[getAppStatus] Querying status for app="${appId}"`);
@@ -78,7 +82,8 @@ export class PlatformController {
    * Provisions a new workspace tenant in the database.
    */
   @Post("tenants")
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(UserRole.SUPER_ADMIN)
   @HttpCode(HttpStatus.CREATED)
   async createTenant(
     @Body() dto: CreateTenantDto,
@@ -92,6 +97,8 @@ export class PlatformController {
    * Retrieves live cluster telemetry, port, and redis status.
    */
   @Get("telemetry")
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
   @HttpCode(HttpStatus.OK)
   async getTelemetry(@CurrentUser() user?: { sub: string; role?: string; tenant_id?: string }) {
     this.logger.info(`[getTelemetry] Fetching platform telemetry for actor=${user?.sub}`);

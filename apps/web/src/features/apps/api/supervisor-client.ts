@@ -6,6 +6,7 @@
 
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { API_BASE_URL, getAuthToken } from "@/lib/api-client";
+import { API_ROUTES } from "@/lib/constants/routes";
 import type {
   ProcessStatus,
   ProcessLogEntry,
@@ -57,7 +58,7 @@ export function useSupervisorStatusesQuery(
   const query = tenantId ? `?tenantId=${encodeURIComponent(tenantId)}` : "";
   return useQuery<ProcessStatus[], Error>({
     queryKey: supervisorQueryKeys.allStatuses(tenantId),
-    queryFn: () => supervisorFetch<ProcessStatus[]>(`/api/v1/supervisor/status${query}`),
+    queryFn: () => supervisorFetch<ProcessStatus[]>(`${API_ROUTES.SUPERVISOR_STATUS}${query}`),
     enabled: options?.enabled ?? true,
     refetchInterval: 5000,
   });
@@ -75,7 +76,8 @@ export function useSupervisorStatusQuery(
   const isEnabled = Boolean(appId) && (options?.enabled ?? true);
   return useQuery<ProcessStatus, Error>({
     queryKey: supervisorQueryKeys.status(appId, tenantId),
-    queryFn: () => supervisorFetch<ProcessStatus>(`/api/v1/supervisor/status/${appId}${query}`),
+    queryFn: () =>
+      supervisorFetch<ProcessStatus>(`${API_ROUTES.SUPERVISOR_STATUS_BY_ID(appId)}${query}`),
     enabled: isEnabled,
     refetchInterval: options?.refetchInterval ?? false,
     retry: 1,
@@ -96,8 +98,12 @@ export function useSupervisorLogsQuery(
   const isEnabled = Boolean(appId) && (options?.enabled ?? true);
   return useQuery<ProcessLogEntry[], Error>({
     queryKey: supervisorQueryKeys.logs(appId, limit, tenantId),
-    queryFn: () =>
-      supervisorFetch<ProcessLogEntry[]>(`/api/v1/supervisor/logs/${appId}?${params.toString()}`),
+    queryFn: () => {
+      const base = API_ROUTES.SUPERVISOR_LOGS(appId, limit);
+      return supervisorFetch<ProcessLogEntry[]>(
+        tenantId ? `${base}&tenantId=${encodeURIComponent(tenantId)}` : base,
+      );
+    },
     enabled: isEnabled,
     refetchInterval: options?.refetchInterval ?? false,
     retry: 1,
@@ -111,7 +117,7 @@ export function useSupervisorPortsQuery(tenantId?: string): UseQueryResult<PortS
   const query = tenantId ? `?tenantId=${encodeURIComponent(tenantId)}` : "";
   return useQuery<PortStatus[], Error>({
     queryKey: supervisorQueryKeys.ports(tenantId),
-    queryFn: () => supervisorFetch<PortStatus[]>(`/api/v1/supervisor/ports${query}`),
+    queryFn: () => supervisorFetch<PortStatus[]>(`${API_ROUTES.SUPERVISOR_PORTS}${query}`),
     refetchInterval: 10000,
   });
 }
@@ -129,7 +135,7 @@ export function useSupervisorDependenciesQuery(
   return useQuery<DependencyStatus[], Error>({
     queryKey: supervisorQueryKeys.dependencies(appId, tenantId),
     queryFn: () =>
-      supervisorFetch<DependencyStatus[]>(`/api/v1/supervisor/dependencies/${appId}${query}`),
+      supervisorFetch<DependencyStatus[]>(`${API_ROUTES.SUPERVISOR_DEPENDENCIES(appId)}${query}`),
     enabled: isEnabled,
     refetchInterval: options?.refetchInterval ?? 5000,
     retry: 1,

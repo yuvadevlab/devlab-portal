@@ -10,6 +10,7 @@ import { redirect } from "next/navigation";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { getQueryClient } from "@/providers";
 import { getServerAuth } from "@/lib/server-auth";
+import { APP_ROUTES } from "@/lib/constants/routes";
 import { prefetchAuthMe } from "@/features/auth/api";
 import { prefetchNavigation, prefetchTenants } from "@/features/dashboard/api";
 import { prefetchApps } from "@/features/apps/api";
@@ -23,7 +24,7 @@ export default async function DashboardLayout({
   const auth = await getServerAuth();
 
   if (!auth) {
-    redirect("/login");
+    redirect(APP_ROUTES.LOGIN);
   }
 
   const queryClient = getQueryClient();

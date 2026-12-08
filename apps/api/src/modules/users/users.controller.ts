@@ -17,12 +17,13 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { UsersService } from "./users.service";
+import { API_CONTROLLER_ROUTES } from "../../common/constants/routes";
 import { AuthGuard } from "../auth/auth.guard";
 import { CreateUserDto, UpdateUserDto } from "./dto/user.dto";
 import { CurrentUser } from "../../common/decorators/current-user.decorator";
 import { Logger } from "@yuva-devlab/logger";
 
-@Controller("api/v1/users")
+@Controller(API_CONTROLLER_ROUTES.USERS.BASE)
 export class UsersController {
   private readonly logger = new Logger("UsersController");
 

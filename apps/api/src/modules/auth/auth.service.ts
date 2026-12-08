@@ -16,7 +16,16 @@ import { PrismaService } from "../../prisma/prisma.service";
 import { RedisService } from "../redis/redis.service";
 import { KeypairService } from "./keys/keypair.service";
 import { LoginDto, RegisterDto, ForgotPasswordDto, ResetPasswordDto } from "./dto/auth.dto";
-import { UserRole } from "../../common/constants/enums";
+import {
+  AppAccessScope,
+  AuthScheme,
+  JwtTokenType,
+  NodeEnv,
+  RedisKeyPrefix,
+  UserRole,
+} from "../../common/constants/enums";
+import { AUTH_ERRORS } from "../../common/constants/messages";
+import { AUTH_CONFIG, CRYPTO_CONFIG, REDIS_TTL_SECONDS } from "../../common/constants/timings";
 import { buildResetPasswordUrl } from "../../common/constants/routes";
 import { Logger } from "@yuva-devlab/logger";
 
@@ -71,7 +80,7 @@ export class AuthService {
       const canonicalAppId = app?.appId ?? requestedApp;
       const hasAppAccess =
         isPrivileged ||
-        user.allowedApps.includes("*") ||
+        user.allowedApps.includes(AppAccessScope.ALL) ||
         user.allowedApps.includes(canonicalAppId) ||
         user.allowedApps.includes(requestedApp) ||
         (app?.slug ? user.allowedApps.includes(app.slug) : false);
@@ -96,9 +105,9 @@ export class AuthService {
         tenant_slug: user.tenant?.slug,
         tenant_name: user.tenant?.name,
         apps: user.allowedApps,
-        type: "user_session",
+        type: JwtTokenType.USER_SESSION,
       },
-      { expiresIn: "8h", subject: user.id },
+      { expiresIn: AUTH_CONFIG.USER_SESSION_EXPIRES_IN, subject: user.id },
     );
 
     const duration = Date.now() - start;
@@ -106,8 +115,8 @@ export class AuthService {
 
     return {
       accessToken: token,
-      tokenType: "Bearer",
-      expiresIn: 28800,
+      tokenType: AuthScheme.BEARER,
+      expiresIn: AUTH_CONFIG.USER_SESSION_TTL_SECONDS,
       user: {
         id: user.id,
         email: user.email,
@@ -135,22 +144,20 @@ export class AuthService {
       throw new BadRequestException("An account with this email already exists");
     }
 
-    let tenantId = dto.tenantId;
-    if (!tenantId) {
-      const defaultTenant = await this.prisma.tenant.findFirst({
-        where: { isActive: true },
-        orderBy: { createdAt: "asc" },
-      });
-      tenantId = defaultTenant?.id;
-    }
+    const defaultTenant = await this.prisma.tenant.findFirst({
+      where: { isActive: true },
+      orderBy: { createdAt: "asc" },
+    });
+    const tenantId = defaultTenant?.id;
 
-    const passwordHash = await bcrypt.hash(dto.password, 10);
+    const passwordHash = await bcrypt.hash(dto.password, CRYPTO_CONFIG.BCRYPT_SALT_ROUNDS);
     const user = await this.prisma.user.create({
       data: {
         name: dto.name.trim(),
         email,
         passwordHash,
-        role: UserRole.DEVELOPER,
+        role: UserRole.READ_ONLY,
+        allowedApps: [],
         isActive: true,
         tenantId,
       },
@@ -161,15 +168,16 @@ export class AuthService {
       {
         sub: user.id,
         email: user.email,
-        email_verified: true,
+        email_verified: false,
         name: user.name,
         role: user.role,
         tenant_id: user.tenantId,
         tenant_slug: user.tenant?.slug,
         tenant_name: user.tenant?.name,
-        type: "user_session",
+        apps: user.allowedApps,
+        type: JwtTokenType.USER_SESSION,
       },
-      { expiresIn: "8h", subject: user.id },
+      { expiresIn: AUTH_CONFIG.USER_SESSION_EXPIRES_IN, subject: user.id },
     );
 
     const duration = Date.now() - start;
@@ -177,8 +185,8 @@ export class AuthService {
 
     return {
       accessToken: token,
-      tokenType: "Bearer",
-      expiresIn: 28800,
+      tokenType: AuthScheme.BEARER,
+      expiresIn: AUTH_CONFIG.USER_SESSION_TTL_SECONDS,
       user: {
         id: user.id,
         email: user.email,
@@ -200,15 +208,22 @@ export class AuthService {
     this.logger.info(`[forgotPassword] Password reset requested for ${email}`);
     const user = await this.prisma.user.findUnique({ where: { email } });
 
-    if (!user || !user.isActive) {
+    if (!user || !user.isActive || !this.redis.isAvailable()) {
       return { success: true, message: "If an account exists, a reset link will be sent." };
     }
 
-    const token = crypto.randomBytes(32).toString("hex");
-    await this.redis.getClient().set(`auth:reset:${token}`, user.id, "EX", 900);
+    const token = crypto.randomBytes(CRYPTO_CONFIG.AUTH_RESET_TOKEN_BYTES).toString("hex");
+    await this.redis
+      .getClient()
+      .set(
+        `${RedisKeyPrefix.AUTH_RESET}${token}`,
+        user.id,
+        "EX",
+        REDIS_TTL_SECONDS.AUTH_RESET_TOKEN,
+      );
     this.logger.info(`[forgotPassword] Reset token issued for user ${user.id}`);
 
-    const isDev = process.env.NODE_ENV !== "production";
+    const isDev = process.env.NODE_ENV === NodeEnv.DEVELOPMENT && !process.env.K_SERVICE;
     const resetUrl = buildResetPasswordUrl({ token });
 
     return {
@@ -223,15 +238,18 @@ export class AuthService {
    * Resets password using valid one-time token from Redis.
    */
   async resetPassword(dto: ResetPasswordDto) {
-    const key = `auth:reset:${dto.token}`;
+    if (!this.redis.isAvailable()) {
+      throw new BadRequestException(AUTH_ERRORS.PASSWORD_RESET_UNAVAILABLE);
+    }
+    const key = `${RedisKeyPrefix.AUTH_RESET}${dto.token}`;
     const userId = await this.redis.getClient().get(key);
     if (!userId) {
       this.logger.warn("[resetPassword] Invalid or expired reset token");
-      throw new BadRequestException("Password reset link is invalid or has expired");
+      throw new BadRequestException(AUTH_ERRORS.INVALID_OR_EXPIRED_RESET_TOKEN);
     }
 
     await this.redis.getClient().del(key);
-    const passwordHash = await bcrypt.hash(dto.newPassword, 10);
+    const passwordHash = await bcrypt.hash(dto.newPassword, CRYPTO_CONFIG.BCRYPT_SALT_ROUNDS);
     await this.prisma.user.update({
       where: { id: userId },
       data: { passwordHash },
@@ -246,7 +264,7 @@ export class AuthService {
    */
   async getUserById(id: string) {
     this.logger.info(`[getUserById] Querying user profile for ${id}`);
-    return this.prisma.user.findUnique({
+    const user = await this.prisma.user.findUnique({
       where: { id },
       select: {
         id: true,
@@ -266,5 +284,9 @@ export class AuthService {
         createdAt: true,
       },
     });
+    if (!user || !user.isActive) {
+      throw new UnauthorizedException("Account is inactive or not found");
+    }
+    return user;
   }
 }

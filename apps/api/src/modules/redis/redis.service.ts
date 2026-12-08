@@ -7,6 +7,9 @@
 import { Injectable, OnModuleInit, OnModuleDestroy } from "@nestjs/common";
 import { Redis } from "ioredis";
 import { Logger } from "@yuva-devlab/logger";
+import { DEFAULT_REDIS_URL } from "../../common/constants/defaults";
+import { RedisClientStatus, UrlProtocol } from "../../common/constants/enums";
+import { REDIS_CONNECTION_CONFIG } from "../../common/constants/timings";
 
 @Injectable()
 export class RedisService implements OnModuleInit, OnModuleDestroy {
@@ -21,7 +24,7 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
    * Initializes Redis command, publisher, and subscriber connections with degraded mode fallback.
    */
   async onModuleInit(): Promise<void> {
-    const redisUrl = process.env.REDIS_URL || "redis://localhost:6379";
+    const redisUrl = process.env.REDIS_URL || DEFAULT_REDIS_URL;
     this.logger.info(
       `Connecting to Redis${this.keyPrefix ? ` (prefix=${this.keyPrefix})` : ""}...`,
     );
@@ -29,11 +32,15 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     const options = {
       lazyConnect: true,
       enableReadyCheck: false,
-      maxRetriesPerRequest: 1,
-      keepAlive: 30_000,
+      maxRetriesPerRequest: REDIS_CONNECTION_CONFIG.MAX_RETRIES_PER_REQUEST,
+      keepAlive: REDIS_CONNECTION_CONFIG.KEEP_ALIVE_MS,
       ...(this.keyPrefix ? { keyPrefix: this.keyPrefix } : {}),
-      ...(redisUrl.startsWith("rediss://") ? { tls: {} } : {}),
-      retryStrategy: (times: number) => Math.min(times * 500, 10_000),
+      ...(redisUrl.startsWith(UrlProtocol.REDISS) ? { tls: {} } : {}),
+      retryStrategy: (times: number) =>
+        Math.min(
+          times * REDIS_CONNECTION_CONFIG.RETRY_BASE_DELAY_MS,
+          REDIS_CONNECTION_CONFIG.RETRY_MAX_DELAY_MS,
+        ),
     };
 
     this.client = new Redis(redisUrl, options);
@@ -75,7 +82,11 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
   async onModuleDestroy(): Promise<void> {
     this.logger.info("Disconnecting Redis clients...");
     const safeQuit = async (client?: Redis) => {
-      if (client && (client.status === "ready" || client.status === "connecting")) {
+      if (
+        client &&
+        (client.status === RedisClientStatus.READY ||
+          client.status === RedisClientStatus.CONNECTING)
+      ) {
         try {
           await client.quit();
         } catch {
@@ -88,7 +99,7 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
 
   /** Returns whether Redis is actively reachable. */
   isAvailable(): boolean {
-    return this.isConnected && this.client?.status === "ready";
+    return this.isConnected && this.client?.status === RedisClientStatus.READY;
   }
 
   /** Returns standard command execution Redis client. */

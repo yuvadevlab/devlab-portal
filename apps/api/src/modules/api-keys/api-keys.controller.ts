@@ -17,13 +17,18 @@ import {
   HttpCode,
   HttpStatus,
 } from "@nestjs/common";
+import { UserRole } from "../../common/constants/enums";
+import { API_CONTROLLER_ROUTES } from "../../common/constants/routes";
+import { ThrottlerGuard, Throttle } from "@nestjs/throttler";
 import { ApiKeysService } from "./api-keys.service";
 import { AuthGuard } from "../auth/auth.guard";
+import { RolesGuard } from "../auth/roles.guard";
+import { Roles } from "../../common/decorators/roles.decorator";
 import { CreateApiKeyDto } from "./dto/api-key.dto";
 import { CurrentUser } from "../../common/decorators/current-user.decorator";
 import { Logger } from "@yuva-devlab/logger";
 
-@Controller("api/v1/api-keys")
+@Controller(API_CONTROLLER_ROUTES.API_KEYS.BASE)
 export class ApiKeysController {
   private readonly logger = new Logger("ApiKeysController");
 
@@ -33,7 +38,8 @@ export class ApiKeysController {
    * Generates a new scoped API key for the target application.
    */
   @Post()
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
   async createApiKey(
     @CurrentUser() user: { sub: string; role?: string; tenant_id?: string },
     @Body() dto: CreateApiKeyDto,
@@ -63,7 +69,8 @@ export class ApiKeysController {
    * Revokes an active API key immediately.
    */
   @Delete(":id")
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
   async revokeApiKey(
     @CurrentUser() user: { sub: string; role?: string; tenant_id?: string },
     @Param("id") id: string,
@@ -76,6 +83,8 @@ export class ApiKeysController {
    * Validates an API key from Authorization header or query parameter.
    */
   @Get("validate")
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 120, ttl: 60_000 } })
   @HttpCode(HttpStatus.OK)
   async validateApiKey(
     @Headers("authorization") authHeader?: string,

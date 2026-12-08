@@ -10,7 +10,14 @@ import crypto from "node:crypto";
 import { PrismaService } from "../../prisma/prisma.service";
 import { RedisService } from "../redis/redis.service";
 import { CreateApiKeyDto } from "./dto/api-key.dto";
-import { UserRole, AuditAction, AuditTargetType } from "../../common/constants/enums";
+import {
+  AuditAction,
+  AuditTargetType,
+  RedisKeyPrefix,
+  TokenPrefix,
+  UserRole,
+} from "../../common/constants/enums";
+import { API_KEY_ERRORS } from "../../common/constants/messages";
 import { isValidUuid } from "@yuva-devlab/regex";
 import { Logger } from "@yuva-devlab/logger";
 
@@ -49,8 +56,7 @@ export class ApiKeysService {
     if (
       actor &&
       actor.role !== UserRole.SUPER_ADMIN &&
-      app.tenantId &&
-      app.tenantId !== actor.tenant_id
+      (!app.tenantId || app.tenantId !== actor.tenant_id)
     ) {
       throw new ForbiddenException(`Access denied for application '${dto.appId}'`);
     }
@@ -107,6 +113,7 @@ export class ApiKeysService {
     const userId = user?.sub;
 
     const where: Prisma.ApiKeyWhereInput = {
+      isRevoked: false,
       ...(appId ? { app: { OR: [{ id: appId }, { appId }] } } : {}),
     };
 
@@ -122,6 +129,19 @@ export class ApiKeysService {
 
     const keys = await this.prisma.apiKey.findMany({
       where,
+      select: {
+        id: true,
+        name: true,
+        keyPrefix: true,
+        appId: true,
+        userId: true,
+        scopes: true,
+        rateLimitRpm: true,
+        isRevoked: true,
+        lastUsedAt: true,
+        expiresAt: true,
+        createdAt: true,
+      },
       orderBy: { createdAt: "desc" },
     });
     this.logger.info(`[listApiKeys] Found ${keys.length} API key(s)`);
@@ -159,7 +179,7 @@ export class ApiKeysService {
 
     if (this.redis.isAvailable()) {
       try {
-        await this.redis.getClient().del(`api_key:${key.keyHash}`);
+        await this.redis.getClient().del(`${RedisKeyPrefix.API_KEY}${key.keyHash}`);
       } catch (err) {
         this.logger.warn(
           `[revokeApiKey] Redis cache invalidation skipped: ${err instanceof Error ? err.message : String(err)}`,
@@ -185,12 +205,12 @@ export class ApiKeysService {
    * Validates raw API key with Redis caching layer.
    */
   async validateApiKey(rawKey: string) {
-    if (!rawKey || !rawKey.startsWith("dlk_")) {
-      return { valid: false, reason: "Malformed API key format" };
+    if (!rawKey || !rawKey.startsWith(TokenPrefix.API_KEY)) {
+      return { valid: false, reason: API_KEY_ERRORS.MALFORMED_API_KEY };
     }
 
     const keyHash = crypto.createHash("sha256").update(rawKey.trim()).digest("hex");
-    const cacheKey = `api_key:${keyHash}`;
+    const cacheKey = `${RedisKeyPrefix.API_KEY}${keyHash}`;
 
     if (this.redis.isAvailable()) {
       try {
@@ -213,17 +233,17 @@ export class ApiKeysService {
 
     if (!record) {
       this.logger.warn("[validateApiKey] API key not found");
-      return { valid: false, reason: "API key does not exist" };
+      return { valid: false, reason: API_KEY_ERRORS.API_KEY_NOT_FOUND };
     }
 
     if (record.isRevoked) {
       this.logger.warn(`[validateApiKey] API key "${record.id}" has been revoked`);
-      return { valid: false, reason: "API key has been revoked" };
+      return { valid: false, reason: API_KEY_ERRORS.API_KEY_REVOKED };
     }
 
     if (record.expiresAt && new Date() > record.expiresAt) {
       this.logger.warn(`[validateApiKey] API key "${record.id}" expired`);
-      return { valid: false, reason: "API key has expired" };
+      return { valid: false, reason: API_KEY_ERRORS.API_KEY_EXPIRED };
     }
 
     if (!record.app.isActive) {

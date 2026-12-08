@@ -15,7 +15,14 @@ import bcrypt from "bcryptjs";
 import { PrismaService } from "../../prisma/prisma.service";
 import crypto from "crypto";
 import { CreateUserDto, UpdateUserDto, UserRoleEnum } from "./dto/user.dto";
-import { UserRole, AuditAction, AuditTargetType } from "../../common/constants/enums";
+import {
+  AuditAction,
+  AuditTargetType,
+  NodeEnv,
+  RedisKeyPrefix,
+  UserRole,
+} from "../../common/constants/enums";
+import { CRYPTO_CONFIG, REDIS_TTL_SECONDS } from "../../common/constants/timings";
 import { buildResetPasswordUrl } from "../../common/constants/routes";
 import { RedisService } from "../redis/redis.service";
 import { Logger } from "@yuva-devlab/logger";
@@ -91,8 +98,8 @@ export class UsersService {
       throw new ConflictException(`User with email "${dto.email}" already exists`);
     }
 
-    const tempPassword = "DevLab@TempPassword2026!";
-    const passwordHash = await bcrypt.hash(tempPassword, 10);
+    const tempPassword = crypto.randomBytes(CRYPTO_CONFIG.TEMP_PASSWORD_BYTES).toString("hex");
+    const passwordHash = await bcrypt.hash(tempPassword, CRYPTO_CONFIG.BCRYPT_SALT_ROUNDS);
 
     let targetTenantId: string | null = actor.tenant_id ?? null;
     if (isSuperAdmin && dto.createIsolatedTenant) {
@@ -101,7 +108,9 @@ export class UsersService {
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-|-$/g, "")
         .slice(0, 32);
-      const uniqueSuffix = crypto.randomBytes(3).toString("hex");
+      const uniqueSuffix = crypto
+        .randomBytes(CRYPTO_CONFIG.TENANT_SLUG_SUFFIX_BYTES)
+        .toString("hex");
       const tenant = await this.prisma.tenant.create({
         data: {
           name: `${dto.name.trim()} Workspace`,
@@ -148,19 +157,30 @@ export class UsersService {
       },
     });
 
-    const inviteToken = crypto.randomBytes(32).toString("hex");
-    await this.redis.getClient().set(`auth:reset:${inviteToken}`, user.id, "EX", 86400 * 7);
-    const inviteUrl = buildResetPasswordUrl({ token: inviteToken, welcome: true });
+    const inviteToken = crypto.randomBytes(CRYPTO_CONFIG.INVITE_TOKEN_BYTES).toString("hex");
+    let inviteUrl: string | undefined;
+    if (this.redis.isAvailable()) {
+      await this.redis
+        .getClient()
+        .set(
+          `${RedisKeyPrefix.AUTH_RESET}${inviteToken}`,
+          user.id,
+          "EX",
+          REDIS_TTL_SECONDS.USER_INVITE_TOKEN,
+        );
+      inviteUrl = buildResetPasswordUrl({ token: inviteToken, welcome: true });
+    }
 
     const duration = Date.now() - start;
     this.logger.info(
       `[createUser] User "${user.email}" created (${user.role}) in tenant "${targetTenantId ?? "none"}" (${duration}ms)`,
     );
 
+    const isDev = process.env.NODE_ENV === NodeEnv.DEVELOPMENT && !process.env.K_SERVICE;
     return {
       ...user,
-      inviteToken,
-      inviteUrl,
+      inviteToken: isDev ? inviteToken : undefined,
+      inviteUrl: isDev ? inviteUrl : undefined,
     };
   }
 

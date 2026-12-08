@@ -57,3 +57,165 @@ export enum AppStatus {
   STARTING = "starting",
   UNKNOWN = "unknown",
 }
+
+/** Canonical Redis key prefixes */
+export enum RedisKeyPrefix {
+  AUTH_RESET = "auth:reset:",
+  OAUTH_CODE = "oauth:code:",
+  API_KEY = "api_key:",
+  APP_HEALTH = "app:health:",
+}
+
+/** Redis Pub/Sub channel names */
+export enum RedisChannel {
+  APP_STATE_CHANGED = "app.state.changed",
+  TENANT_EVENTS = "tenant.events",
+}
+
+/** Tenant domain event names */
+export enum TenantEvent {
+  CREATED = "tenant.created",
+}
+
+/** GraphQL subscription topic names */
+export enum GraphqlTopic {
+  APP_STATUS_CHANGED = "appStatusChanged",
+}
+
+/** OAuth 2.0 response types */
+export enum OAuthResponseType {
+  CODE = "code",
+  TOKEN = "token",
+}
+
+/** OAuth 2.0 PKCE code challenge methods */
+export enum PkceChallengeMethod {
+  S256 = "S256",
+  PLAIN = "plain",
+}
+
+/** OAuth 2.0 grant types */
+export enum OAuthGrantType {
+  AUTHORIZATION_CODE = "authorization_code",
+  CLIENT_CREDENTIALS = "client_credentials",
+}
+
+/** Internal JWT token classification types */
+export enum JwtTokenType {
+  USER_SESSION = "user_session",
+  CLIENT_CREDENTIALS = "client_credentials",
+}
+
+/** HTTP Authorization schemes */
+export enum AuthScheme {
+  BEARER = "Bearer",
+}
+
+/** JWT signing algorithms */
+export enum JwtAlgorithm {
+  RS256 = "RS256",
+}
+
+/** Token and credential prefixes */
+export enum TokenPrefix {
+  OAUTH_CODE = "dlc_",
+  API_KEY = "dlk_",
+}
+
+/** WebSocket gateway paths */
+export enum SocketPath {
+  EVENTS = "/events",
+  SUPERVISOR_EVENTS = "/supervisor-events",
+}
+
+/** Local process supervisor WebSocket events */
+export enum SupervisorSocketEvent {
+  SUPERVISOR_STATE = "supervisor:state",
+  PROCESS_STATE = "process:state",
+  PROCESS_LOG = "process:log",
+  SUPERVISOR_LOG = "supervisor:log",
+  SUBSCRIBE_LOGS = "subscribe:logs",
+  UNSUBSCRIBE_LOGS = "unsubscribe:logs",
+  PROCESS_ROOM_PREFIX = "process:",
+}
+
+/** Standard HTTP methods */
+export enum HttpMethod {
+  GET = "GET",
+  POST = "POST",
+  PUT = "PUT",
+  PATCH = "PATCH",
+  DELETE = "DELETE",
+  OPTIONS = "OPTIONS",
+}
+
+/** Standard HTTP header names */
+export enum HttpHeader {
+  CONTENT_TYPE = "Content-Type",
+  AUTHORIZATION = "Authorization",
+  AUTHORIZATION_LOWER = "authorization",
+  CACHE_CONTROL = "Cache-Control",
+  X_CORRELATION_ID = "x-correlation-id",
+  X_REQUEST_ID = "x-request-id",
+  X_TENANT_ID = "x-tenant-id",
+  X_WORKSPACE_ID = "x-workspace-id",
+  TRACEPARENT = "traceparent",
+}
+
+/** Standard HTTP Content-Type media values */
+export enum ContentType {
+  APPLICATION_JSON = "application/json",
+  TEXT_PLAIN = "text/plain",
+}
+
+/** Canonical URL query parameter keys */
+export enum QueryParamKey {
+  TOKEN = "token",
+  WELCOME = "welcome",
+  CODE = "code",
+  STATE = "state",
+}
+
+/** Canonical URL query parameter values */
+export enum QueryParamValue {
+  TRUE = "true",
+  ONE = "1",
+}
+
+/** Standard Node environment names */
+export enum NodeEnv {
+  DEVELOPMENT = "development",
+  STAGING = "staging",
+  PRODUCTION = "production",
+  TEST = "test",
+}
+
+/** NestJS execution context types */
+export enum NestContextType {
+  HTTP = "http",
+}
+
+/** URL protocol schemes */
+export enum UrlProtocol {
+  HTTP = "http:",
+  HTTPS = "https:",
+  REDISS = "rediss://",
+}
+
+/** Database probe status values */
+export enum DatabaseProbeStatus {
+  CONNECTED = "connected",
+  UNREACHABLE = "unreachable",
+}
+
+/** Health check response status values */
+export enum HealthCheckStatus {
+  OK = "ok",
+  DEGRADED = "degraded",
+}
+
+/** Redis client connection states */
+export enum RedisClientStatus {
+  READY = "ready",
+  CONNECTING = "connecting",
+}

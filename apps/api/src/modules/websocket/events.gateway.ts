@@ -18,7 +18,24 @@ import { Logger } from "@yuva-devlab/logger";
 
 @Injectable()
 @WebSocketGateway({
-  cors: { origin: "*" },
+  cors: {
+    origin: (origin, callback) => {
+      const allowed = (process.env.CORS_ALLOWED_ORIGINS || "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (
+        !origin ||
+        allowed.includes(origin) ||
+        /^https:\/\/[a-z0-9-]+-yuvadevlab\.vercel\.app$/.test(origin) ||
+        /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
+      ) {
+        callback(null, true);
+        return;
+      }
+      callback(new Error("WebSocket origin denied"), false);
+    },
+  },
   path: "/events",
 })
 export class EventsGateway
