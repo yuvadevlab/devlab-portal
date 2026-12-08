@@ -61,6 +61,9 @@ export const AUTH_COPY = {
       `Authorizing session and redirecting to ${appName}…`,
     LOGIN_ERROR_TITLE: "Sign-in failed",
     LOGIN_ERROR_DESC: "Invalid email or password. Please verify your credentials.",
+    SSO_REDIRECT_FAILED_TITLE: "Application redirect failed",
+    SSO_REDIRECT_FAILED_DESC:
+      "The app return URL could not be verified for your tenant. Ask your workspace administrator to check the app origin and callback URLs.",
     FORGOT_PASSWORD_SUCCESS_TITLE: "Password reset link dispatched",
     FORGOT_PASSWORD_SUCCESS_DESC: (email: string) =>
       `If an account exists for ${email}, recovery instructions have been sent.`,
