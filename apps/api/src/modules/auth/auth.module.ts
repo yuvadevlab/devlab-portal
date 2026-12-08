@@ -4,7 +4,7 @@
  * @module @devlab/portal-api/auth
  */
 
-import { Module } from "@nestjs/common";
+import { Global, Module } from "@nestjs/common";
 import { AuthService } from "./auth.service";
 import { OAuthService } from "./oauth.service";
 import { AuthController } from "./auth.controller";
@@ -14,6 +14,7 @@ import { JwksController } from "./jwks.controller";
 import { KeypairService } from "./keys/keypair.service";
 import { AuthGuard } from "./auth.guard";
 
+@Global()
 @Module({
   controllers: [AuthController, GoogleOAuthController, JwksController],
   providers: [AuthService, OAuthService, GoogleOAuthService, KeypairService, AuthGuard],
