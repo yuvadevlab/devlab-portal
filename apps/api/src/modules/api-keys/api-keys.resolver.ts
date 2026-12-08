@@ -6,8 +6,11 @@
 
 import { Resolver, Query, Mutation, Args } from "@nestjs/graphql";
 import { UseGuards, UnauthorizedException } from "@nestjs/common";
+import { UserRole } from "../../common/constants/enums";
 import { ApiKeysService } from "./api-keys.service";
 import { AuthGuard } from "../auth/auth.guard";
+import { RolesGuard } from "../auth/roles.guard";
+import { Roles } from "../../common/decorators/roles.decorator";
 import { ApiKeyType, ApiKeyWithSecretType, CreateApiKeyDto } from "./dto/api-key.dto";
 import { CurrentUser } from "../../common/decorators/current-user.decorator";
 import { Logger } from "@yuva-devlab/logger";
@@ -29,19 +32,24 @@ export class ApiKeysResolver {
   }
 
   @Mutation(() => ApiKeyWithSecretType, { name: "createApiKey" })
-  @UseGuards(AuthGuard)
-  async createApiKey(@CurrentUser() user: { sub: string }, @Args("input") input: CreateApiKeyDto) {
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
+  async createApiKey(
+    @CurrentUser() user: { sub: string; role?: string; tenant_id?: string },
+    @Args("input") input: CreateApiKeyDto,
+  ) {
     if (!user?.sub) {
       throw new UnauthorizedException("Authenticated user identifier is required");
     }
     this.logger.info(
       `[createApiKey] GraphQL mutation for app="${input.appId}" by actor=${user.sub}`,
     );
-    return this.apiKeysService.createApiKey(user.sub, input);
+    return this.apiKeysService.createApiKey(user.sub, input, user);
   }
 
   @Mutation(() => Boolean, { name: "revokeApiKey" })
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
   async revokeApiKey(
     @CurrentUser() user: { sub: string; role?: string; tenant_id?: string },
     @Args("id") id: string,

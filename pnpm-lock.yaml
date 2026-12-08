@@ -294,14 +294,14 @@ importers:
         specifier: 7.10.0
         version: 7.10.0
       '@yuva-devlab/logger':
-        specifier: ^1.3.3
-        version: 1.3.3
+        specifier: ^1.3.4
+        version: 1.3.4
       '@yuva-devlab/regex':
         specifier: ^0.4.1
         version: 0.4.1
       '@yuva-devlab/supervisor':
-        specifier: ^0.3.8
-        version: 0.3.8
+        specifier: ^0.3.9
+        version: 0.3.9
       bcryptjs:
         specifier: ^3.0.3
         version: 3.0.3
@@ -403,8 +403,8 @@ importers:
         specifier: ^5.67.2
         version: 5.104.1(react@19.3.0)
       '@yuva-devlab/auth-client':
-        specifier: ^1.6.0
-        version: 1.6.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+        specifier: ^1.7.0
+        version: 1.7.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       date-fns:
         specifier: ^4.1.0
         version: 4.4.0
@@ -455,8 +455,8 @@ importers:
         specifier: ^2.3.0
         version: 2.3.0
       '@yuva-devlab/ui':
-        specifier: ^5.2.0
-        version: 5.2.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(@yuva-devlab/tokens@2.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sonner@2.0.8(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(supports-color@8.1.1)
+        specifier: ^5.2.2
+        version: 5.2.2(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(@yuva-devlab/tokens@2.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sonner@2.0.8(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(supports-color@8.1.1)
       lucide-react:
         specifier: ^0.475.0
         version: 0.475.0(react@19.3.0)
@@ -3054,29 +3054,29 @@ packages:
   '@xtuc/long@4.2.2':
     resolution: {integrity: sha512-NuHqBY1PB/D8xU6s/thBgOAiAP7HOYDQ32+BFZILJ8ivkUkAHQnWfn6WhL79Owj1qmUnoN/YPhktdIoucipkAQ==}
 
-  '@yuva-devlab/auth-client@1.6.0':
-    resolution: {integrity: sha512-QVPjtuJxxg+dgoX/6eCWXQi40ET+rHdcHpvED4zrWHsPPrTDomyVeeuWPWeD4sZl4/y3BThfIzPgV/8PqYAjrQ==}
+  '@yuva-devlab/auth-client@1.7.0':
+    resolution: {integrity: sha512-slVQVAhdVqWiTIn+icXBLbktwWLt1mHQHSfFXiOHDP0djcwm21w9FP+dIeW0NtEoO2Be/oYUSeLR+OCdartsbQ==}
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
       react-dom: ^18.0.0 || ^19.0.0
 
-  '@yuva-devlab/errors@0.2.0':
-    resolution: {integrity: sha512-eGunJ1eDbkGfEida3MJx9gaWRTeWjx/UPFUHUs+r7m++hkbShw4VKekaH5MMb7gIIc5sUmb4mESgir0TYnE30w==}
+  '@yuva-devlab/errors@0.2.1':
+    resolution: {integrity: sha512-A0flbaLcXomSYpEruODFPxMgn8E1ehjg3p8nONdiC2681dTBq1xOcZ+2usdwk1aXHJEKBqx5MRk0MPCONbh8Hg==}
 
-  '@yuva-devlab/logger@1.3.3':
-    resolution: {integrity: sha512-uXFLJcqXE7ivcWkPUhG7KWeHTkMar0EN7tCUnQ0bPkxWQsNWLWgEcAx5iBMKLG7ylI/CoAp4IFoTua3z4/HIug==}
+  '@yuva-devlab/logger@1.3.4':
+    resolution: {integrity: sha512-0eaUTiMCBW7IinPF6Hcv/pR08Dv3o4O6oBdsSQcJ9n699EtxumJRm2tMXNkVjXxrLlG7BW7mpgJoHZzX5ygCAA==}
 
   '@yuva-devlab/regex@0.4.1':
     resolution: {integrity: sha512-tl6bOfynu+9xofv+rchcchaH6W6GfcDqbp6bcoEZbrA32zTAduYMQ2oYfJmhQzB++VXQpGm2mHz7kX6s1NcG6Q==}
 
-  '@yuva-devlab/supervisor@0.3.8':
-    resolution: {integrity: sha512-j3RODll8/4f8x8avobnoHyhnyvuu6B/wLUduafIlrJDYJlOJIiBiM9g5x2w+48JcwTEnLER+NzKjnKH7kapiWQ==}
+  '@yuva-devlab/supervisor@0.3.9':
+    resolution: {integrity: sha512-9FPTR2gM4MP9K+PM7nKABFR0SGjdRFu/oVb0F87zbD0yv/Cp1ABu3q6JRvb9diJixlZgQ4XxxlNpCzs8mmpuJQ==}
 
   '@yuva-devlab/tokens@2.3.0':
     resolution: {integrity: sha512-Qb37U27XyJUG4Da/A2Qdv117Fl1EIgk5LP/HjMcRpds6TAMdJlNbQ8x6XKBnWY5KYj09BPd5tltN8W5GglHvnQ==}
 
-  '@yuva-devlab/ui@5.2.0':
-    resolution: {integrity: sha512-oxW494wfLZgA6ps4Lkz/w/IpPMOzZJr0NCj1SF/eBA1kVM0TPVwKqiqP/J8Q/23JQt7UHLvd4T2k1RYQjvUDgQ==}
+  '@yuva-devlab/ui@5.2.2':
+    resolution: {integrity: sha512-lsVvPqkrkDkakhea9AHYcu6ZaurtBWmnP2ZzYR1+xDi35LSr+acO4tD/7qMWGIcYbzB2dg0MRo/lvRUoPEp5ZA==}
     peerDependencies:
       '@yuva-devlab/tokens': '>=2.3.0'
       react: ^19.0.0
@@ -9469,28 +9469,28 @@ snapshots:
 
   '@xtuc/long@4.2.2': {}
 
-  '@yuva-devlab/auth-client@1.6.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+  '@yuva-devlab/auth-client@1.7.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
-      '@yuva-devlab/errors': 0.2.0
-      '@yuva-devlab/logger': 1.3.3
+      '@yuva-devlab/errors': 0.2.1
+      '@yuva-devlab/logger': 1.3.4
       lucide-react: 0.575.0(react@19.3.0)
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
 
-  '@yuva-devlab/errors@0.2.0': {}
+  '@yuva-devlab/errors@0.2.1': {}
 
-  '@yuva-devlab/logger@1.3.3': {}
+  '@yuva-devlab/logger@1.3.4': {}
 
   '@yuva-devlab/regex@0.4.1': {}
 
-  '@yuva-devlab/supervisor@0.3.8':
+  '@yuva-devlab/supervisor@0.3.9':
     dependencies:
-      '@yuva-devlab/logger': 1.3.3
+      '@yuva-devlab/logger': 1.3.4
       '@yuva-devlab/regex': 0.4.1
 
   '@yuva-devlab/tokens@2.3.0': {}
 
-  '@yuva-devlab/ui@5.2.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(@yuva-devlab/tokens@2.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sonner@2.0.8(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(supports-color@8.1.1)':
+  '@yuva-devlab/ui@5.2.2(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(@yuva-devlab/tokens@2.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sonner@2.0.8(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(supports-color@8.1.1)':
     dependencies:
       '@radix-ui/react-accordion': 1.2.21(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@radix-ui/react-alert-dialog': 1.1.24(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)

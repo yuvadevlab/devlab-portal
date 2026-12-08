@@ -7,6 +7,8 @@
 import { Controller, Get, Header } from "@nestjs/common";
 import { KeypairService } from "./keys/keypair.service";
 import { OIDC_ROUTES } from "@/common/constants/routes";
+import { DEFAULT_ORIGIN, OIDC_DISCOVERY_DEFAULTS, OIDC_SCOPES } from "@/common/constants/defaults";
+import { ContentType, HttpHeader, JwtAlgorithm, OAuthResponseType } from "@/common/constants/enums";
 
 @Controller(OIDC_ROUTES.WELL_KNOWN_PREFIX)
 export class JwksController {
@@ -17,8 +19,8 @@ export class JwksController {
    * Cached for 1 hour by downstream microservices.
    */
   @Get(OIDC_ROUTES.JWKS_ENDPOINT)
-  @Header("Content-Type", "application/json")
-  @Header("Cache-Control", "public, max-age=3600")
+  @Header(HttpHeader.CONTENT_TYPE, ContentType.APPLICATION_JSON)
+  @Header(HttpHeader.CACHE_CONTROL, "public, max-age=3600")
   getJwks(): { keys: unknown[]; pem?: string } {
     return {
       ...this.keypairService.getPublicJwks(),
@@ -30,7 +32,7 @@ export class JwksController {
    * Returns active RS256 public key formatted as SPKI PEM text.
    */
   @Get(OIDC_ROUTES.PUBLIC_PEM_ENDPOINT)
-  @Header("Content-Type", "text/plain")
+  @Header(HttpHeader.CONTENT_TYPE, ContentType.TEXT_PLAIN)
   getPublicPem(): string {
     return this.keypairService.getPublicPem();
   }
@@ -39,20 +41,21 @@ export class JwksController {
    * Returns RFC 8414 OpenID Connect Discovery metadata.
    */
   @Get(OIDC_ROUTES.OPENID_CONFIG_ENDPOINT)
-  @Header("Content-Type", "application/json")
+  @Header(HttpHeader.CONTENT_TYPE, ContentType.APPLICATION_JSON)
   getOpenIdConfiguration() {
-    const issuer = process.env.OIDC_ISSUER || "http://localhost:4000";
+    const issuer = process.env.OIDC_ISSUER || DEFAULT_ORIGIN.API;
     return {
       issuer,
-      authorization_endpoint: `${issuer}/oauth/authorize`,
-      token_endpoint: `${issuer}/oauth/token`,
+      authorization_endpoint: `${issuer}${OIDC_ROUTES.AUTHORIZE_PATH}`,
+      token_endpoint: `${issuer}${OIDC_ROUTES.TOKEN_PATH}`,
       jwks_uri: `${issuer}${OIDC_ROUTES.JWKS}`,
-      response_types_supported: ["code", "token"],
-      subject_types_supported: ["public"],
-      id_token_signing_alg_values_supported: ["RS256"],
-      scopes_supported: ["openid", "profile", "email"],
-      token_endpoint_auth_methods_supported: ["client_secret_basic", "client_secret_post"],
-      claims_supported: ["sub", "iss", "aud", "exp", "iat", "email", "name", "role"],
+      response_types_supported: [OAuthResponseType.CODE, OAuthResponseType.TOKEN],
+      subject_types_supported: OIDC_DISCOVERY_DEFAULTS.SUBJECT_TYPES_SUPPORTED,
+      id_token_signing_alg_values_supported: [JwtAlgorithm.RS256],
+      scopes_supported: OIDC_SCOPES.SUPPORTED,
+      token_endpoint_auth_methods_supported:
+        OIDC_DISCOVERY_DEFAULTS.TOKEN_ENDPOINT_AUTH_METHODS_SUPPORTED,
+      claims_supported: OIDC_DISCOVERY_DEFAULTS.CLAIMS_SUPPORTED,
     };
   }
 }

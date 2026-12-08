@@ -6,9 +6,12 @@
 
 import { Resolver, Query, Mutation, Subscription, Args } from "@nestjs/graphql";
 import { UseGuards, UnauthorizedException } from "@nestjs/common";
+import { UserRole } from "../../common/constants/enums";
 import { PubSub } from "graphql-subscriptions";
 import { AppsService } from "./apps.service";
 import { AuthGuard } from "../auth/auth.guard";
+import { RolesGuard } from "../auth/roles.guard";
+import { Roles } from "../../common/decorators/roles.decorator";
 import {
   RegisteredAppType,
   UpdateAppStatusDto,
@@ -45,7 +48,8 @@ export class AppsResolver {
   }
 
   @Mutation(() => RegisteredAppType, { name: "updateAppStatus" })
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
   async updateAppStatus(
     @Args("id") id: string,
     @Args("input") input: UpdateAppStatusDto,
@@ -81,7 +85,8 @@ export class AppsResolver {
    * @param user - Current authenticated principal
    */
   @Mutation(() => RegisteredAppType, { name: "updateAppSettings" })
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
   async updateAppSettings(
     @Args("id") id: string,
     @Args("input") input: UpdateAppSettingsDto,
@@ -98,6 +103,7 @@ export class AppsResolver {
   @Subscription(() => AppStatusChangedPayload, {
     name: "appStatusChanged",
   })
+  @UseGuards(AuthGuard)
   appStatusChanged() {
     return appsPubSub.asyncIterableIterator(APP_STATUS_CHANGED_TOPIC);
   }

@@ -56,7 +56,9 @@ export class AppsService {
     const results = await Promise.all(
       apps.map(async (app) => {
         const { latencyMs, healthStatus } = await this.healthService.getHealth(app);
-        return { ...app, latencyMs, healthStatus };
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { clientSecretHash: _hidden, ...safeApp } = app;
+        return { ...safeApp, latencyMs, healthStatus };
       }),
     );
     this.logger.info(`[listApps] Returning ${results.length} app(s) with health statuses`);
@@ -78,12 +80,14 @@ export class AppsService {
       throw new NotFoundException(`Application "${idOrAppId}" not found`);
     }
     const isSuperAdmin = user?.role === UserRole.SUPER_ADMIN;
-    if (!isSuperAdmin && app.tenantId && app.tenantId !== user?.tenant_id) {
+    if (!isSuperAdmin && (!app.tenantId || app.tenantId !== user?.tenant_id)) {
       this.logger.warn(`[getApp] Forbidden access to "${app.appId}" for actor=${user?.sub}`);
       throw new ForbiddenException("You do not have permission to access this application");
     }
     this.logger.info(`[getApp] Found app "${app.name}" (${app.appId})`);
-    return app;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { clientSecretHash: _hidden, ...safeApp } = app;
+    return safeApp;
   }
 
   /**
@@ -185,7 +189,7 @@ export class AppsService {
 
     const updated = await this.prisma.registeredApp.update({
       where: { id: app.id },
-      data: buildAppUpdateData(app, dto),
+      data: buildAppUpdateData(app as Parameters<typeof buildAppUpdateData>[0], dto),
     });
 
     await this.prisma.auditLog.create({

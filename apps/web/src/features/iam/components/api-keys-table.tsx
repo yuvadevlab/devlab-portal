@@ -164,7 +164,9 @@ export const ApiKeysTable: React.FC<ApiKeysTableProps> = ({
                   <span className="cell-unit">{UI_COPY.IAM.TABLE.RPM}</span>
                 </TableCell>
                 <TableCell className="cell-date">
-                  {new Date(k.createdAt).toLocaleDateString()}
+                  {k.lastUsedAt
+                    ? new Date(k.lastUsedAt).toLocaleString()
+                    : UI_COPY.IAM.TABLE.NEVER_USED}
                 </TableCell>
                 <TableCell>
                   <span className={`status ${k.isRevoked ? "suspended" : ""}`}>

@@ -6,11 +6,12 @@
 
 import { Controller, Get, Query, UseGuards } from "@nestjs/common";
 import { CurrentUser } from "../../common/decorators/current-user.decorator";
+import { API_CONTROLLER_ROUTES } from "../../common/constants/routes";
 import { AuditService } from "./audit.service";
 import { AuthGuard } from "../auth/auth.guard";
 import { Logger } from "@yuva-devlab/logger";
 
-@Controller("api/v1/audit-logs")
+@Controller(API_CONTROLLER_ROUTES.AUDIT.BASE)
 export class AuditController {
   private readonly logger = new Logger("AuditController");
 

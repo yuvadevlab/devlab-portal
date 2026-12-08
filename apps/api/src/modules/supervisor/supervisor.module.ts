@@ -5,11 +5,13 @@
  */
 
 import { Module } from "@nestjs/common";
+import { AuthModule } from "../auth/auth.module";
 import { SupervisorService } from "./supervisor.service";
 import { SupervisorController } from "./supervisor.controller";
 import { SupervisorGateway } from "./supervisor.gateway";
 
 @Module({
+  imports: [AuthModule],
   controllers: [SupervisorController],
   providers: [SupervisorService, SupervisorGateway],
   exports: [SupervisorService],

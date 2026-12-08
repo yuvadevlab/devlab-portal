@@ -29,11 +29,11 @@ export function useTenantsQuery(): UseQueryResult<Tenant[], Error> {
  * @param queryClient Active server QueryClient instance
  * @param token Optional bearer token for server authorization
  */
-export async function prefetchTenants(queryClient: QueryClient): Promise<void> {
+export async function prefetchTenants(queryClient: QueryClient, token?: string): Promise<void> {
   await queryClient
     .query({
       queryKey: tenantsQueryKey(),
-      queryFn: () => serverFetch<Tenant[]>(API_ROUTES.PLATFORM_TENANTS),
+      queryFn: () => serverFetch<Tenant[]>(API_ROUTES.PLATFORM_TENANTS, token),
     })
     .catch(() => {});
 }

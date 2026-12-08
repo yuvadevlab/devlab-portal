@@ -7,6 +7,8 @@
 import { Controller, Get, HttpCode, HttpStatus } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
 import { API_VERSION, BUILD_METADATA } from "../../common/constants/version";
+import { API_CONTROLLER_ROUTES } from "../../common/constants/routes";
+import { DatabaseProbeStatus, HealthCheckStatus } from "../../common/constants/enums";
 import { Logger } from "@yuva-devlab/logger";
 
 @Controller()
@@ -18,19 +20,22 @@ export class HealthController {
   /**
    * Universal health probe supporting both /health and /api/v1/health endpoints.
    */
-  @Get(["health", "api/v1/health"])
+  @Get(API_CONTROLLER_ROUTES.HEALTH.PATHS)
   @HttpCode(HttpStatus.OK)
   async getHealth() {
-    let dbStatus = "connected";
+    let dbStatus = DatabaseProbeStatus.CONNECTED;
     try {
       await this.prisma.$queryRaw`SELECT 1`;
     } catch (err) {
       this.logger.error("Database health check probe failed", err);
-      dbStatus = "unreachable";
+      dbStatus = DatabaseProbeStatus.UNREACHABLE;
     }
 
     return {
-      status: dbStatus === "connected" ? "ok" : "degraded",
+      status:
+        dbStatus === DatabaseProbeStatus.CONNECTED
+          ? HealthCheckStatus.OK
+          : HealthCheckStatus.DEGRADED,
       service: "devlab-portal-api",
       version: API_VERSION,
       build: BUILD_METADATA,

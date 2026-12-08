@@ -4,11 +4,42 @@
  * @module @devlab/portal-api/apps
  */
 
-import { AppStatus } from "../../common/constants/enums";
+import { AppStatus, NodeEnv, UrlProtocol } from "../../common/constants/enums";
+import { LOCAL_HOSTS } from "../../common/constants/defaults";
+import { HEALTH_PROBE_CONFIG } from "../../common/constants/timings";
 
 export interface AppHealthResult {
   latencyMs: number;
   healthStatus: AppStatus;
+}
+
+function isSafeHealthUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    const isLocalDev = process.env.NODE_ENV !== NodeEnv.PRODUCTION;
+    if (
+      parsed.protocol !== UrlProtocol.HTTPS &&
+      !(isLocalDev && parsed.protocol === UrlProtocol.HTTP)
+    ) {
+      return false;
+    }
+    const host = parsed.hostname.toLowerCase();
+    const isPrivateOrLocal =
+      LOCAL_HOSTS.has(host) ||
+      host.startsWith("127.") ||
+      host.startsWith("10.") ||
+      host.startsWith("192.168.") ||
+      host.startsWith("169.254.") ||
+      /^172\.(1[6-9]|2\d|3[01])\./.test(host) ||
+      host.endsWith(".internal") ||
+      host.endsWith(".local");
+    if (isPrivateOrLocal && !isLocalDev) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -21,14 +52,14 @@ export async function probeAppHealth(app: {
   if (!app.isActive) {
     return { latencyMs: 0, healthStatus: AppStatus.MAINTENANCE };
   }
-  if (!app.healthUrl) {
+  if (!app.healthUrl || !isSafeHealthUrl(app.healthUrl)) {
     return { latencyMs: 0, healthStatus: AppStatus.UNKNOWN };
   }
 
   const start = Date.now();
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 1500);
+    const timer = setTimeout(() => controller.abort(), HEALTH_PROBE_CONFIG.PROBE_TIMEOUT_MS);
     const response = await fetch(app.healthUrl, { signal: controller.signal });
     clearTimeout(timer);
     return {

@@ -15,8 +15,14 @@ import {
   ParseIntPipe,
   HttpStatus,
   HttpCode,
+  UseGuards,
 } from "@nestjs/common";
+import { UserRole } from "../../common/constants/enums";
+import { API_CONTROLLER_ROUTES } from "../../common/constants/routes";
 import fs from "node:fs";
+import { AuthGuard } from "../auth/auth.guard";
+import { RolesGuard } from "../auth/roles.guard";
+import { Roles } from "../../common/decorators/roles.decorator";
 import { SupervisorService } from "./supervisor.service";
 import { RegisterProcessDto } from "./dto/register-process.dto";
 import { resolveWorkingDirectory } from "./supervisor.constants";
@@ -30,7 +36,9 @@ import type {
 } from "@yuva-devlab/supervisor";
 import type { LaunchIdeResult } from "./supervisor-ide-launcher";
 
-@Controller("api/v1/supervisor")
+@Controller(API_CONTROLLER_ROUTES.SUPERVISOR.BASE)
+@UseGuards(AuthGuard, RolesGuard)
+@Roles(UserRole.SUPER_ADMIN)
 export class SupervisorController {
   private readonly logger = new Logger("SupervisorController");
 

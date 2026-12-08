@@ -21,6 +21,7 @@ const NAV_ITEMS = [
   { href: ROUTES.MARKETING_DEVELOPERS, labelKey: "DEVELOPERS" as const },
   { href: ROUTES.MARKETING_ABOUT, labelKey: "ABOUT" as const },
 ];
+const MOBILE_NAV_ID = "portal-mkt-mobile-nav";
 
 export const PublicHeader: React.FC = () => {
   const pathname = usePathname();
@@ -40,7 +41,7 @@ export const PublicHeader: React.FC = () => {
         <div className="portal-mkt-header-inner">
           <Link href={ROUTES.HOME} className="portal-mkt-brand-link">
             <Layers size={20} />
-            <span>DevLab Portal</span>
+            <span>{copy.BRAND_NAME}</span>
             <span className="portal-mkt-brand-badge">{copy.BADGES.CONTROL_PLANE}</span>
           </Link>
 
@@ -64,7 +65,7 @@ export const PublicHeader: React.FC = () => {
               variant="ghost"
               size="sm"
               onClick={handleToggleTheme}
-              aria-label={isLight ? "Switch to dark theme" : "Switch to light theme"}
+              aria-label={isLight ? copy.NAV.SWITCH_TO_DARK_THEME : copy.NAV.SWITCH_TO_LIGHT_THEME}
             >
               {isLight ? <Moon size={16} /> : <Sun size={16} />}
             </Button>
@@ -80,8 +81,10 @@ export const PublicHeader: React.FC = () => {
               variant="ghost"
               size="sm"
               className="portal-mkt-mobile-btn"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label="Toggle mobile menu"
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              aria-label={mobileMenuOpen ? copy.NAV.CLOSE_MOBILE_MENU : copy.NAV.OPEN_MOBILE_MENU}
+              aria-expanded={mobileMenuOpen}
+              aria-controls={MOBILE_NAV_ID}
             >
               {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
             </Button>
@@ -89,14 +92,10 @@ export const PublicHeader: React.FC = () => {
         </div>
 
         {mobileMenuOpen && (
-          <div
-            style={{
-              padding: "1rem 0 1.5rem",
-              borderTop: "1px solid var(--dl-color-border-subtle)",
-              display: "flex",
-              flexDirection: "column",
-              gap: "1rem",
-            }}
+          <nav
+            id={MOBILE_NAV_ID}
+            className="portal-mkt-mobile-nav"
+            aria-label={copy.NAV.ARIA_DRAWER}
           >
             {NAV_ITEMS.map((item) => (
               <Link
@@ -108,7 +107,7 @@ export const PublicHeader: React.FC = () => {
                 {copy.NAV[item.labelKey]}
               </Link>
             ))}
-          </div>
+          </nav>
         )}
       </div>
     </header>

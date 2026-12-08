@@ -53,6 +53,28 @@ export const API_ROUTES = {
   USER_BY_ID: (id: string) => `/api/v1/users/${id}`,
   JWKS: "/.well-known/jwks.json",
   OPENID_CONFIG: "/.well-known/openid-configuration",
+  SUPERVISOR_STATUS: "/api/v1/supervisor/status",
+  SUPERVISOR_STATUS_BY_ID: (id: string) => `/api/v1/supervisor/status/${encodeURIComponent(id)}`,
+  SUPERVISOR_DEPENDENCIES: (id: string) =>
+    `/api/v1/supervisor/dependencies/${encodeURIComponent(id)}`,
+  SUPERVISOR_PORTS: "/api/v1/supervisor/ports",
+  SUPERVISOR_LOGS: (id: string, limit = 100) =>
+    `/api/v1/supervisor/logs/${encodeURIComponent(id)}?limit=${encodeURIComponent(limit)}`,
+  SUPERVISOR_REGISTER: "/api/v1/supervisor/register",
+  SUPERVISOR_BY_ID: (id: string) => `/api/v1/supervisor/${encodeURIComponent(id)}`,
+  SUPERVISOR_START: (id: string) => `/api/v1/supervisor/start/${encodeURIComponent(id)}`,
+  SUPERVISOR_STOP: (id: string) => `/api/v1/supervisor/stop/${encodeURIComponent(id)}`,
+  SUPERVISOR_RESTART: (id: string) => `/api/v1/supervisor/restart/${encodeURIComponent(id)}`,
+  SUPERVISOR_BUILD: (id: string) => `/api/v1/supervisor/build/${encodeURIComponent(id)}`,
+  SUPERVISOR_OPEN_IDE: (id: string) => `/api/v1/supervisor/open-ide/${encodeURIComponent(id)}`,
+  SUPERVISOR_VALIDATE_PATH: "/api/v1/supervisor/validate-path",
+} as const;
+
+/** Allowed preview domain & local hosts for SSO redirect validation */
+export const REDIRECT_ORIGIN_ALLOWLIST = {
+  PREVIEW_HOST: "yuvadevlab.vercel.app",
+  PREVIEW_HOST_SUFFIX: ".yuvadevlab.vercel.app",
+  LOCAL_HOSTS: ["localhost", "127.0.0.1"] as readonly string[],
 } as const;
 
 /** Real-time WebSocket event names */

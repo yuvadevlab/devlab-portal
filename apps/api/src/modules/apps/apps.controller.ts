@@ -16,13 +16,17 @@ import {
   HttpStatus,
   UnauthorizedException,
 } from "@nestjs/common";
+import { UserRole } from "../../common/constants/enums";
+import { API_CONTROLLER_ROUTES } from "../../common/constants/routes";
 import { AppsService } from "./apps.service";
 import { AuthGuard } from "../auth/auth.guard";
+import { RolesGuard } from "../auth/roles.guard";
+import { Roles } from "../../common/decorators/roles.decorator";
 import { CreateAppDto, UpdateAppSettingsDto, UpdateAppStatusDto } from "./dto/app.dto";
 import { CurrentUser } from "../../common/decorators/current-user.decorator";
 import { Logger } from "@yuva-devlab/logger";
 
-@Controller("api/v1/apps")
+@Controller(API_CONTROLLER_ROUTES.APPS.BASE)
 export class AppsController {
   private readonly logger = new Logger("AppsController");
 
@@ -57,7 +61,8 @@ export class AppsController {
    * Registers a new application in the ecosystem catalog.
    */
   @Post()
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
   @HttpCode(HttpStatus.CREATED)
   async createApp(
     @Body() dto: CreateAppDto,
@@ -76,7 +81,8 @@ export class AppsController {
    * Updates application operational configuration.
    */
   @Patch(":id")
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
   @HttpCode(HttpStatus.OK)
   async updateAppSettings(
     @Param("id") id: string,
@@ -94,7 +100,8 @@ export class AppsController {
    * Toggles kill-switch status (isActive / maintenanceNote) and broadcasts event.
    */
   @Patch(":id/status")
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
   @HttpCode(HttpStatus.OK)
   async updateStatus(
     @Param("id") id: string,

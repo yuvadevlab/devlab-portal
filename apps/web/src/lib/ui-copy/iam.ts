@@ -32,6 +32,7 @@ export const IAM_COPY = {
     SCOPES: "Scopes",
     RATE_LIMIT: "Rate limit",
     LAST_USED: "Last used",
+    NEVER_USED: "Never",
     CREATED: "Created",
     STATUS: "Status",
     ACTIONS: "Actions",
