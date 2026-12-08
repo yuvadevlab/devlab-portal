@@ -30,8 +30,8 @@ Covers `/login`, `/forgot-password`, `/reset-password`, and all `/auth/*` + `/oa
   - Types & Utils: `features/auth/types.ts`, `features/auth/utils/auth-toast.ts`
 - **Backend Endpoints (`apps/api/src/modules/auth/auth.controller.ts`):**
   - `POST /auth/login` — Guarded by `@UseGuards(ThrottlerGuard)` to prevent brute-force attempts; verifies credentials with bcrypt/Argon2, issues RS256 JWT signed by `KeypairService`, and returns user profile + token.
-  - `POST /auth/register` — Guarded by `@UseGuards(ThrottlerGuard)`; creates user record and default role/access bindings.
   - `GET /auth/me` — Guarded by `@UseGuards(AuthGuard)`; returns the authenticated user, tenant, role, and `appAccess` claims.
+  - `POST /auth/register` remains in the API contract but requires authentication and always returns `404`; self-registration is disabled. User provisioning is admin-only through `POST /api/v1/users`.
   - `GET /oauth/authorize` — Validates `client_id`, `redirect_uri` against `RegisteredApp.allowedRedirects`, generates a single-use authorization code stored in Redis (`SET` with short TTL, supporting PKCE `code_challenge`), and redirects back to `redirect_uri?code=...&state=...`.
   - `POST /oauth/token` — Exchanges the single-use authorization code (+ `code_verifier` for PKCE) from Redis for an RS256-signed JWT (`access_token` / `id_token`).
 

@@ -14,10 +14,6 @@ export const DEFAULT_ORIGIN = {
   STUDIO_API: "http://localhost:4002",
 } as const;
 
-/** Allowed preview deployment domain suffix and hostname */
-export const ALLOWED_PREVIEW_DOMAIN = "yuvadevlab.vercel.app";
-export const ALLOWED_PREVIEW_DOMAIN_SUFFIX = ".yuvadevlab.vercel.app";
-
 /** Regex matching Yuva DevLab Vercel preview origins */
 export const PREVIEW_ORIGIN_REGEX = /^https:\/\/[a-z0-9-]+-yuvadevlab\.vercel\.app$/;
 

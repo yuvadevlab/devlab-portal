@@ -14,6 +14,7 @@ import {
   UseGuards,
   HttpCode,
   HttpStatus,
+  NotFoundException,
 } from "@nestjs/common";
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import type { Response } from "express";
@@ -57,17 +58,16 @@ export class AuthController {
   }
 
   /**
-   * User self-registration into the active tenant workspace. Rate-limited to 5 req/min.
+   * Keeps the registration contract available for future use but disables self-registration.
    */
   @Post(API_CONTROLLER_ROUTES.AUTH.REGISTER)
-  @UseGuards(ThrottlerGuard)
+  @UseGuards(AuthGuard, ThrottlerGuard)
   @Throttle({
     auth: { limit: THROTTLE_CONFIG.AUTH_LIMIT_COUNT, ttl: THROTTLE_CONFIG.DEFAULT_TTL_MS },
   })
-  @HttpCode(HttpStatus.CREATED)
-  async register(@Body() dto: RegisterDto) {
-    this.logger.info("[register] Incoming registration request");
-    return this.authService.register(dto);
+  async register(@Body() _dto: RegisterDto): Promise<never> {
+    this.logger.warn("[register] Self-registration endpoint is disabled");
+    throw new NotFoundException();
   }
 
   /**

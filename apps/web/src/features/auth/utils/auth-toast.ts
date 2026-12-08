@@ -6,7 +6,6 @@
 
 import { toast } from "@devlab-portal/ui";
 import { parseJwtClaims } from "@/lib/jwt";
-import { APP_ROUTES, REDIRECT_ORIGIN_ALLOWLIST } from "@/lib/constants/routes";
 import { AUTH_COPY } from "@/lib/ui-copy/auth";
 import { AuthToastType, AuthQueryParamKey, StorageKey, type PendingAuthToast } from "../types";
 
@@ -185,42 +184,5 @@ export function triggerAuthToast(payload: PendingAuthToast): void {
     default:
       toast.info(payload.title, { description, duration });
       break;
-  }
-}
-
-function isAllowedRedirectOrigin(parsed: URL): boolean {
-  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-    return false;
-  }
-  if (typeof window !== "undefined" && parsed.origin === window.location.origin) {
-    return true;
-  }
-  const host = parsed.hostname.toLowerCase();
-  if (parsed.protocol === "http:") {
-    return REDIRECT_ORIGIN_ALLOWLIST.LOCAL_HOSTS.includes(host);
-  }
-  return (
-    host.endsWith(REDIRECT_ORIGIN_ALLOWLIST.PREVIEW_HOST_SUFFIX) ||
-    host === REDIRECT_ORIGIN_ALLOWLIST.PREVIEW_HOST
-  );
-}
-
-/**
- * Safely navigates the browser window to a validated destination URL appending the authenticated JWT token.
- *
- * @param destinationUrl - Target route or external origin
- * @param token - Authenticated JWT access token
- */
-export function redirectToDestination(destinationUrl: string, token: string): void {
-  try {
-    const url = new URL(destinationUrl, window.location.origin);
-    if (!isAllowedRedirectOrigin(url)) {
-      window.location.href = APP_ROUTES.HOME;
-      return;
-    }
-    url.searchParams.set(AuthQueryParamKey.TOKEN, token);
-    window.location.href = url.toString();
-  } catch {
-    window.location.href = APP_ROUTES.HOME;
   }
 }

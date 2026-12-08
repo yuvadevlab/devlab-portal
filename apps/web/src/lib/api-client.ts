@@ -174,7 +174,10 @@ export const api = {
   getMe: (): Promise<UserMember> => fetchJson<UserMember>(API_ROUTES.AUTH_ME),
 
   getApps: (): Promise<RegisteredApp[]> => fetchJson<RegisteredApp[]>(API_ROUTES.APPS),
-
+  getApp: (id: string, accessToken: string): Promise<RegisteredApp> =>
+    fetchJson<RegisteredApp>(API_ROUTES.APP_BY_ID(id), {
+      headers: { [HttpHeader.AUTHORIZATION]: `Bearer ${accessToken}` },
+    }),
   createApp: (payload: CreateAppPayload): Promise<RegisteredApp & { clientSecret: string }> =>
     fetchJson<RegisteredApp & { clientSecret: string }>(API_ROUTES.APPS, {
       method: HttpMethod.POST,
