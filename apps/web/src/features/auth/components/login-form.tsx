@@ -17,11 +17,12 @@ import { APP_ROUTES } from "@/lib/constants/routes";
 import { UI_COPY } from "@/lib/ui-copy";
 import { AUTH_COPY } from "@/lib/ui-copy/auth";
 import { AuthToastType, AuthQueryParamKey, AuthPrompt, AuthBrandTheme, StorageKey } from "../types";
+import { buildForgotPasswordUrl } from "../utils/auth-route-builder";
+import { redirectToDestination } from "../utils/auth-redirect";
 import {
   resolveSsoAppName,
   resolveUserDisplayName,
   setPendingAuthToast,
-  redirectToDestination,
 } from "../utils/auth-toast";
 import { AuthBrandLogo } from "./auth-brand-logo";
 import { SsoHandoffCard } from "./sso-handoff-card";
@@ -166,7 +167,7 @@ export function LoginForm({
         // Ignore storage errors
       }
 
-      // Option A: Smooth in-card SSO handoff (Google / Okta standard, zero toast flicker)
+      // Keep the handoff visible while the registered tenant destination is verified.
       setHandoff({ isHandoff: true, displayName });
 
       setTimeout(() => {
@@ -198,15 +199,7 @@ export function LoginForm({
     });
   };
 
-  const forgotPasswordUrl = useMemo(() => {
-    const params = new URLSearchParams();
-    if (appParam) params.set(AuthQueryParamKey.APP, appParam);
-    if (redirectParam && redirectParam !== APP_ROUTES.HOME) {
-      params.set(AuthQueryParamKey.REDIRECT, redirectParam);
-    }
-    const qs = params.toString();
-    return `${APP_ROUTES.FORGOT_PASSWORD}${qs ? `?${qs}` : ""}`;
-  }, [appParam, redirectParam]);
+  const forgotPasswordUrl = buildForgotPasswordUrl(appParam, redirectParam);
 
   const resolvedAppName = initialBranding?.name ?? targetAppName;
   const logo = useMemo(

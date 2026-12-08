@@ -70,10 +70,8 @@ export const API_ROUTES = {
   SUPERVISOR_VALIDATE_PATH: "/api/v1/supervisor/validate-path",
 } as const;
 
-/** Allowed preview domain & local hosts for SSO redirect validation */
+/** Allowed local development hosts for SSO redirect validation */
 export const REDIRECT_ORIGIN_ALLOWLIST = {
-  PREVIEW_HOST: "yuvadevlab.vercel.app",
-  PREVIEW_HOST_SUFFIX: ".yuvadevlab.vercel.app",
   LOCAL_HOSTS: ["localhost", "127.0.0.1"] as readonly string[],
 } as const;
 
