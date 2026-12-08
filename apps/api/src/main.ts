@@ -27,6 +27,8 @@ import { NestFactory } from "@nestjs/core";
 import { ValidationPipe } from "@nestjs/common";
 import { AppModule } from "./app.module";
 import { OIDC_ROUTES } from "./common/constants/routes";
+import { PREVIEW_ORIGIN_REGEX } from "./common/constants/defaults";
+import { HttpHeader, HttpMethod } from "./common/constants/enums";
 import { Logger, correlationMiddleware, requestLogger } from "@yuva-devlab/logger";
 
 const logger = new Logger("PortalApiBootstrap");
@@ -48,7 +50,6 @@ async function bootstrap(): Promise<void> {
   );
 
   const allowPreviews = process.env.CORS_ALLOW_PREVIEWS === "true";
-  const previewRegex = /^https:\/\/[a-z0-9-]+-yuvadevlab\.vercel\.app$/;
 
   app.enableCors({
     origin: (
@@ -64,30 +65,30 @@ async function bootstrap(): Promise<void> {
         return callback(null, true);
       }
 
-      if (allowPreviews && previewRegex.test(origin)) {
+      if (allowPreviews && PREVIEW_ORIGIN_REGEX.test(origin)) {
         return callback(null, true);
       }
 
       callback(null, false);
     },
     credentials: true,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    methods: Object.values(HttpMethod),
     allowedHeaders: [
       "Accept",
-      "Content-Type",
-      "Authorization",
+      HttpHeader.CONTENT_TYPE,
+      HttpHeader.AUTHORIZATION,
       "X-Requested-With",
-      "x-correlation-id",
+      HttpHeader.X_CORRELATION_ID,
       "X-Correlation-Id",
-      "x-request-id",
+      HttpHeader.X_REQUEST_ID,
       "X-Request-Id",
-      "x-tenant-id",
+      HttpHeader.X_TENANT_ID,
       "X-Tenant-Id",
-      "x-workspace-id",
+      HttpHeader.X_WORKSPACE_ID,
       "X-Workspace-Id",
-      "traceparent",
+      HttpHeader.TRACEPARENT,
     ],
-    exposedHeaders: ["x-correlation-id", "x-request-id"],
+    exposedHeaders: [HttpHeader.X_CORRELATION_ID, HttpHeader.X_REQUEST_ID],
   });
 
   app.useGlobalPipes(

@@ -100,7 +100,7 @@ export interface ApiKey {
   scopes: string[];
   rateLimitRpm: number;
   expiresAt?: string;
-  lastUsedAt?: string;
+  lastUsedAt?: string | null;
   isRevoked: boolean;
   createdAt: string;
 }

@@ -14,7 +14,6 @@ import {
   UseGuards,
   HttpCode,
   HttpStatus,
-  BadRequestException,
 } from "@nestjs/common";
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import type { Response } from "express";
@@ -30,6 +29,8 @@ import {
   TokenDto,
 } from "./dto/auth.dto";
 import { CurrentUser } from "../../common/decorators/current-user.decorator";
+import { API_CONTROLLER_ROUTES } from "../../common/constants/routes";
+import { THROTTLE_CONFIG } from "../../common/constants/timings";
 import { Logger } from "@yuva-devlab/logger";
 
 @Controller()
@@ -44,9 +45,11 @@ export class AuthController {
   /**
    * Direct login for Web Shell operator credentials. Rate-limited to 5 req/min.
    */
-  @Post("auth/login")
+  @Post(API_CONTROLLER_ROUTES.AUTH.LOGIN)
   @UseGuards(ThrottlerGuard)
-  @Throttle({ auth: { limit: 5, ttl: 60_000 } })
+  @Throttle({
+    auth: { limit: THROTTLE_CONFIG.AUTH_LIMIT_COUNT, ttl: THROTTLE_CONFIG.DEFAULT_TTL_MS },
+  })
   @HttpCode(HttpStatus.OK)
   async login(@Body() dto: LoginDto) {
     this.logger.info("[login] Incoming login request");
@@ -56,9 +59,11 @@ export class AuthController {
   /**
    * User self-registration into the active tenant workspace. Rate-limited to 5 req/min.
    */
-  @Post("auth/register")
+  @Post(API_CONTROLLER_ROUTES.AUTH.REGISTER)
   @UseGuards(ThrottlerGuard)
-  @Throttle({ auth: { limit: 5, ttl: 60_000 } })
+  @Throttle({
+    auth: { limit: THROTTLE_CONFIG.AUTH_LIMIT_COUNT, ttl: THROTTLE_CONFIG.DEFAULT_TTL_MS },
+  })
   @HttpCode(HttpStatus.CREATED)
   async register(@Body() dto: RegisterDto) {
     this.logger.info("[register] Incoming registration request");
@@ -68,9 +73,11 @@ export class AuthController {
   /**
    * Initiates password reset recovery flow. Rate-limited to 5 req/min.
    */
-  @Post("auth/forgot-password")
+  @Post(API_CONTROLLER_ROUTES.AUTH.FORGOT_PASSWORD)
   @UseGuards(ThrottlerGuard)
-  @Throttle({ auth: { limit: 5, ttl: 60_000 } })
+  @Throttle({
+    auth: { limit: THROTTLE_CONFIG.AUTH_LIMIT_COUNT, ttl: THROTTLE_CONFIG.DEFAULT_TTL_MS },
+  })
   @HttpCode(HttpStatus.OK)
   async forgotPassword(@Body() dto: ForgotPasswordDto) {
     this.logger.info("[forgotPassword] Password recovery requested");
@@ -80,9 +87,11 @@ export class AuthController {
   /**
    * Resets password using verification token. Rate-limited to 5 req/min.
    */
-  @Post("auth/reset-password")
+  @Post(API_CONTROLLER_ROUTES.AUTH.RESET_PASSWORD)
   @UseGuards(ThrottlerGuard)
-  @Throttle({ auth: { limit: 5, ttl: 60_000 } })
+  @Throttle({
+    auth: { limit: THROTTLE_CONFIG.AUTH_LIMIT_COUNT, ttl: THROTTLE_CONFIG.DEFAULT_TTL_MS },
+  })
   @HttpCode(HttpStatus.OK)
   async resetPassword(@Body() dto: ResetPasswordDto) {
     this.logger.info("[resetPassword] Reset password confirmation submitted");
@@ -92,7 +101,7 @@ export class AuthController {
   /**
    * Returns current authenticated user profile.
    */
-  @Get("auth/me")
+  @Get(API_CONTROLLER_ROUTES.AUTH.ME)
   @UseGuards(AuthGuard)
   async getMe(@CurrentUser() user: { sub: string }) {
     this.logger.info(`[getMe] Fetching current profile for actor=${user?.sub}`);
@@ -100,29 +109,37 @@ export class AuthController {
   }
 
   /**
-   * OIDC Authorization endpoint initiating PKCE flow.
+   * OIDC Authorization endpoint initiating PKCE flow for the authenticated session user.
    */
-  @Get("oauth/authorize")
+  @Get(API_CONTROLLER_ROUTES.AUTH.OAUTH_AUTHORIZE)
+  @UseGuards(AuthGuard, ThrottlerGuard)
+  @Throttle({
+    default: {
+      limit: THROTTLE_CONFIG.AUTH_SESSION_LIMIT_COUNT,
+      ttl: THROTTLE_CONFIG.DEFAULT_TTL_MS,
+    },
+  })
   async authorize(
     @Query() dto: AuthorizeDto,
-    @Query("user_id") userId: string,
+    @CurrentUser() user: { sub: string },
     @Res() res: Response,
   ) {
     this.logger.info(`[authorize] OIDC authorization initiated for client_id=${dto.client_id}`);
-    if (!userId) {
-      this.logger.warn("[authorize] Missing user_id parameter");
-      throw new BadRequestException(
-        "user_id query parameter is required to initiate authorization",
-      );
-    }
-    const result = await this.oauthService.authorize(dto, userId);
+    const result = await this.oauthService.authorize(dto, user.sub);
     return res.redirect(result.redirectUrl);
   }
 
   /**
    * Standard RFC 6749 OAuth2 Token Exchange endpoint.
    */
-  @Post("oauth/token")
+  @Post(API_CONTROLLER_ROUTES.AUTH.OAUTH_TOKEN)
+  @UseGuards(ThrottlerGuard)
+  @Throttle({
+    default: {
+      limit: THROTTLE_CONFIG.AUTH_SESSION_LIMIT_COUNT,
+      ttl: THROTTLE_CONFIG.DEFAULT_TTL_MS,
+    },
+  })
   @HttpCode(HttpStatus.OK)
   async token(@Body() dto: TokenDto) {
     this.logger.info(`[token] Token exchange request (grant_type=${dto.grant_type})`);

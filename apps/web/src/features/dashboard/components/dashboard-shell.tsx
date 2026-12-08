@@ -17,8 +17,7 @@ import { SOCKET_EVENTS } from "@/lib/constants/routes";
 import type { RegisteredApp } from "@/lib/api-client";
 import { useAppsQuery, appsQueryKey } from "@/features/apps/api";
 import { apiKeysQueryKey } from "@/features/iam/api";
-import { useAuditLogsQuery } from "@/features/audit/api";
-import { auditLogsQueryKey } from "@/features/audit/api";
+import { auditLogsQueryKey, useAuditLogsQuery } from "@/features/audit/api";
 import { teamMembersQueryKey } from "@/features/team/api";
 import { useNavigationQuery } from "@/features/dashboard/api";
 import { useDashboardActions } from "../hooks/use-dashboard-actions";
@@ -72,23 +71,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }): Rea
       queryClient.invalidateQueries({ queryKey: auditLogsQueryKey() });
     };
 
-    const handleKeyRevoked = () => {
-      queryClient.invalidateQueries({ queryKey: apiKeysQueryKey() });
-      queryClient.invalidateQueries({ queryKey: auditLogsQueryKey() });
-    };
-
-    const handleAuditLogged = () => {
-      queryClient.invalidateQueries({ queryKey: auditLogsQueryKey() });
-    };
-
     socket.on(SOCKET_EVENTS.APP_STATE_CHANGED, handleAppStateChanged);
-    socket.on(SOCKET_EVENTS.KEY_REVOKED, handleKeyRevoked);
-    socket.on(SOCKET_EVENTS.AUDIT_LOGGED, handleAuditLogged);
 
     return () => {
       socket.off(SOCKET_EVENTS.APP_STATE_CHANGED, handleAppStateChanged);
-      socket.off(SOCKET_EVENTS.KEY_REVOKED, handleKeyRevoked);
-      socket.off(SOCKET_EVENTS.AUDIT_LOGGED, handleAuditLogged);
     };
   }, [queryClient]);
 

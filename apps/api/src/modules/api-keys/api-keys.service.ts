@@ -10,9 +10,17 @@ import crypto from "node:crypto";
 import { PrismaService } from "../../prisma/prisma.service";
 import { RedisService } from "../redis/redis.service";
 import { CreateApiKeyDto } from "./dto/api-key.dto";
-import { UserRole, AuditAction, AuditTargetType } from "../../common/constants/enums";
+import {
+  AuditAction,
+  AuditTargetType,
+  RedisKeyPrefix,
+  TokenPrefix,
+  UserRole,
+} from "../../common/constants/enums";
+import { API_KEY_ERRORS } from "../../common/constants/messages";
 import { isValidUuid } from "@yuva-devlab/regex";
 import { Logger } from "@yuva-devlab/logger";
+import { API_KEY_PUBLIC_SELECT, assertCanManageApiKey } from "./api-keys.helpers";
 
 @Injectable()
 export class ApiKeysService {
@@ -49,8 +57,7 @@ export class ApiKeysService {
     if (
       actor &&
       actor.role !== UserRole.SUPER_ADMIN &&
-      app.tenantId &&
-      app.tenantId !== actor.tenant_id
+      (!app.tenantId || app.tenantId !== actor.tenant_id)
     ) {
       throw new ForbiddenException(`Access denied for application '${dto.appId}'`);
     }
@@ -107,6 +114,7 @@ export class ApiKeysService {
     const userId = user?.sub;
 
     const where: Prisma.ApiKeyWhereInput = {
+      isRevoked: false,
       ...(appId ? { app: { OR: [{ id: appId }, { appId }] } } : {}),
     };
 
@@ -122,6 +130,7 @@ export class ApiKeysService {
 
     const keys = await this.prisma.apiKey.findMany({
       where,
+      select: API_KEY_PUBLIC_SELECT,
       orderBy: { createdAt: "desc" },
     });
     this.logger.info(`[listApiKeys] Found ${keys.length} API key(s)`);
@@ -142,15 +151,7 @@ export class ApiKeysService {
       throw new NotFoundException(`API key '${id}' not found`);
     }
 
-    const isSuperAdmin = user?.role === UserRole.SUPER_ADMIN;
-    const isAdmin = user?.role === UserRole.ADMIN;
-    const isOwner = key.userId === actorId;
-    const isSameTenant = key.user?.tenantId === user?.tenant_id;
-
-    if (!isSuperAdmin && !isOwner && !(isAdmin && isSameTenant)) {
-      this.logger.warn(`[revokeApiKey] Forbidden revocation of key '${id}' by actor=${actorId}`);
-      throw new ForbiddenException("You do not have permission to revoke this API key");
-    }
+    assertCanManageApiKey(key, actorId, user, "revoke");
 
     const updated = await this.prisma.apiKey.update({
       where: { id },
@@ -159,7 +160,7 @@ export class ApiKeysService {
 
     if (this.redis.isAvailable()) {
       try {
-        await this.redis.getClient().del(`api_key:${key.keyHash}`);
+        await this.redis.getClient().del(`${RedisKeyPrefix.API_KEY}${key.keyHash}`);
       } catch (err) {
         this.logger.warn(
           `[revokeApiKey] Redis cache invalidation skipped: ${err instanceof Error ? err.message : String(err)}`,
@@ -185,12 +186,12 @@ export class ApiKeysService {
    * Validates raw API key with Redis caching layer.
    */
   async validateApiKey(rawKey: string) {
-    if (!rawKey || !rawKey.startsWith("dlk_")) {
-      return { valid: false, reason: "Malformed API key format" };
+    if (!rawKey || !rawKey.startsWith(TokenPrefix.API_KEY)) {
+      return { valid: false, reason: API_KEY_ERRORS.MALFORMED_API_KEY };
     }
 
     const keyHash = crypto.createHash("sha256").update(rawKey.trim()).digest("hex");
-    const cacheKey = `api_key:${keyHash}`;
+    const cacheKey = `${RedisKeyPrefix.API_KEY}${keyHash}`;
 
     if (this.redis.isAvailable()) {
       try {
@@ -213,17 +214,17 @@ export class ApiKeysService {
 
     if (!record) {
       this.logger.warn("[validateApiKey] API key not found");
-      return { valid: false, reason: "API key does not exist" };
+      return { valid: false, reason: API_KEY_ERRORS.API_KEY_NOT_FOUND };
     }
 
     if (record.isRevoked) {
       this.logger.warn(`[validateApiKey] API key "${record.id}" has been revoked`);
-      return { valid: false, reason: "API key has been revoked" };
+      return { valid: false, reason: API_KEY_ERRORS.API_KEY_REVOKED };
     }
 
     if (record.expiresAt && new Date() > record.expiresAt) {
       this.logger.warn(`[validateApiKey] API key "${record.id}" expired`);
-      return { valid: false, reason: "API key has expired" };
+      return { valid: false, reason: API_KEY_ERRORS.API_KEY_EXPIRED };
     }
 
     if (!record.app.isActive) {
@@ -261,5 +262,36 @@ export class ApiKeysService {
     );
 
     return result;
+  }
+
+  /**
+   * Rotates an active API key: revokes the previous key and issues a replacement with the same metadata.
+   */
+  async rotateApiKey(
+    id: string,
+    actorId: string,
+    user?: { sub: string; role?: string; tenant_id?: string },
+  ) {
+    const existing = await this.prisma.apiKey.findUnique({
+      where: { id },
+      include: { app: { select: { appId: true } }, user: { select: { tenantId: true } } },
+    });
+    if (!existing) {
+      throw new NotFoundException(`API key '${id}' not found`);
+    }
+    assertCanManageApiKey(existing, actorId, user, "rotate");
+
+    await this.revokeApiKey(id, actorId, user);
+    return this.createApiKey(
+      actorId,
+      {
+        name: existing.name,
+        appId: existing.app.appId,
+        scopes: existing.scopes,
+        rateLimitRpm: existing.rateLimitRpm,
+        expiresAt: existing.expiresAt?.toISOString(),
+      },
+      user,
+    );
   }
 }

@@ -8,6 +8,7 @@
 import { MARKETING_FAQS } from "./marketing-faq";
 
 export const MARKETING_COPY = {
+  BRAND_NAME: "DevLab Portal",
   BADGES: {
     CONTROL_PLANE: "Ecosystem Control Plane",
     SECURITY: "Zero-Trust Security",
@@ -88,6 +89,10 @@ export const MARKETING_COPY = {
     ABOUT: "About",
     SIGN_IN: "Sign In",
     CONSOLE: "Console",
+    SWITCH_TO_DARK_THEME: "Switch to dark theme",
+    SWITCH_TO_LIGHT_THEME: "Switch to light theme",
+    OPEN_MOBILE_MENU: "Open mobile menu",
+    CLOSE_MOBILE_MENU: "Close mobile menu",
   },
   FOOTER: {
     DESC: "DevLab Portal is the centralized identity authority, API key lifecycle manager, and governance control plane for the DevLab ecosystem.",

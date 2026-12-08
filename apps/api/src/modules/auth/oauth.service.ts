@@ -18,7 +18,21 @@ import { RedisService } from "../redis/redis.service";
 import { KeypairService } from "./keys/keypair.service";
 import { AuthorizeDto, TokenDto } from "./dto/auth.dto";
 import { Logger } from "@yuva-devlab/logger";
-import { UserRole, AppAccessScope } from "../../common/constants/enums";
+import {
+  UserRole,
+  AppAccessScope,
+  OAuthResponseType,
+  PkceChallengeMethod,
+  OAuthGrantType,
+  AuthScheme,
+  TokenPrefix,
+  RedisKeyPrefix,
+  QueryParamKey,
+  JwtTokenType,
+} from "../../common/constants/enums";
+import { OIDC_SCOPES } from "../../common/constants/defaults";
+import { OAUTH_ERRORS } from "../../common/constants/messages";
+import { AUTH_CONFIG, CRYPTO_CONFIG, REDIS_TTL_SECONDS } from "../../common/constants/timings";
 import { isValidUuid } from "@yuva-devlab/regex";
 
 @Injectable()
@@ -35,6 +49,19 @@ export class OAuthService {
    * Generates authorization code for OIDC PKCE flow.
    */
   async authorize(dto: AuthorizeDto, userId: string) {
+    if (dto.response_type !== OAuthResponseType.CODE) {
+      throw new BadRequestException(OAUTH_ERRORS.UNSUPPORTED_RESPONSE_TYPE);
+    }
+    if (!dto.code_challenge) {
+      throw new BadRequestException(OAUTH_ERRORS.PKCE_REQUIRED);
+    }
+    if (dto.code_challenge_method && dto.code_challenge_method !== PkceChallengeMethod.S256) {
+      throw new BadRequestException(OAUTH_ERRORS.INVALID_CODE_CHALLENGE_METHOD);
+    }
+    if (!this.redis.isAvailable()) {
+      throw new BadRequestException(OAUTH_ERRORS.AUTHORIZE_UNAVAILABLE);
+    }
+
     const app = await this.prisma.registeredApp.findFirst({
       where: isValidUuid(dto.client_id)
         ? { OR: [{ appId: dto.client_id }, { id: dto.client_id }] }
@@ -56,7 +83,7 @@ export class OAuthService {
     });
 
     if (!user || !user.isActive) {
-      throw new UnauthorizedException("User is inactive or not found");
+      throw new UnauthorizedException(OAUTH_ERRORS.USER_NOT_FOUND_OR_INACTIVE);
     }
 
     // Super admins and administrators inherit global access across all ecosystem applications
@@ -76,21 +103,28 @@ export class OAuthService {
       );
     }
 
-    const code = `dlc_${crypto.randomBytes(24).toString("hex")}`;
+    const code = `${TokenPrefix.OAUTH_CODE}${crypto.randomBytes(CRYPTO_CONFIG.OAUTH_AUTH_CODE_BYTES).toString("hex")}`;
     const codePayload = JSON.stringify({
       userId,
       appId: app.appId,
       redirectUri: dto.redirect_uri,
       codeChallenge: dto.code_challenge,
-      codeChallengeMethod: dto.code_challenge_method || "S256",
+      codeChallengeMethod: dto.code_challenge_method || PkceChallengeMethod.S256,
     });
 
-    await this.redis.getClient().set(`oauth:code:${code}`, codePayload, "EX", 300);
+    await this.redis
+      .getClient()
+      .set(
+        `${RedisKeyPrefix.OAUTH_CODE}${code}`,
+        codePayload,
+        "EX",
+        REDIS_TTL_SECONDS.OAUTH_AUTH_CODE,
+      );
 
     const redirect = new URL(dto.redirect_uri);
-    redirect.searchParams.set("code", code);
+    redirect.searchParams.set(QueryParamKey.CODE, code);
     if (dto.state) {
-      redirect.searchParams.set("state", dto.state);
+      redirect.searchParams.set(QueryParamKey.STATE, dto.state);
     }
 
     return { code, redirectUrl: redirect.toString() };
@@ -100,40 +134,57 @@ export class OAuthService {
    * Exchanges authorization code or client credentials for RS256 tokens.
    */
   async exchangeToken(dto: TokenDto) {
-    if (dto.grant_type === "authorization_code") {
+    if (dto.grant_type === OAuthGrantType.AUTHORIZATION_CODE) {
       return this.handleAuthorizationCode(dto);
     }
-    if (dto.grant_type === "client_credentials") {
+    if (dto.grant_type === OAuthGrantType.CLIENT_CREDENTIALS) {
       return this.handleClientCredentials(dto);
     }
-    throw new BadRequestException(`Unsupported grant_type: ${dto.grant_type}`);
+    throw new BadRequestException(OAUTH_ERRORS.UNSUPPORTED_GRANT_TYPE);
   }
 
   private async handleAuthorizationCode(dto: TokenDto) {
     if (!dto.code) {
-      throw new BadRequestException("Authorization code is required");
+      throw new BadRequestException(OAUTH_ERRORS.CODE_REQUIRED);
+    }
+    if (!this.redis.isAvailable()) {
+      throw new UnauthorizedException(OAUTH_ERRORS.TOKEN_EXCHANGE_UNAVAILABLE);
     }
 
-    const key = `oauth:code:${dto.code}`;
+    const key = `${RedisKeyPrefix.OAUTH_CODE}${dto.code}`;
     const cached = await this.redis.getClient().get(key);
     if (!cached) {
-      throw new UnauthorizedException("Authorization code expired or invalid");
+      throw new UnauthorizedException(OAUTH_ERRORS.CODE_EXPIRED_OR_INVALID);
     }
 
     await this.redis.getClient().del(key);
-    const data = JSON.parse(cached);
+    const data = JSON.parse(cached) as {
+      userId: string;
+      appId: string;
+      redirectUri: string;
+      codeChallenge?: string;
+      codeChallengeMethod?: string;
+    };
+
+    if (dto.client_id && dto.client_id !== data.appId) {
+      throw new UnauthorizedException(OAUTH_ERRORS.CLIENT_ID_MISMATCH);
+    }
 
     if (dto.redirect_uri && dto.redirect_uri !== data.redirectUri) {
-      throw new BadRequestException("Redirect URI mismatch");
+      throw new BadRequestException(OAUTH_ERRORS.REDIRECT_URI_MISMATCH);
     }
 
     if (data.codeChallenge) {
       if (!dto.code_verifier) {
-        throw new BadRequestException("code_verifier required for PKCE exchange");
+        throw new BadRequestException(OAUTH_ERRORS.CODE_VERIFIER_REQUIRED);
       }
       const hashed = crypto.createHash("sha256").update(dto.code_verifier).digest("base64url");
-      if (hashed !== data.codeChallenge && dto.code_verifier !== data.codeChallenge) {
-        throw new UnauthorizedException("PKCE verification failed");
+      const isValidPkce =
+        data.codeChallengeMethod === PkceChallengeMethod.PLAIN
+          ? dto.code_verifier === data.codeChallenge
+          : hashed === data.codeChallenge;
+      if (!isValidPkce) {
+        throw new UnauthorizedException(OAUTH_ERRORS.INVALID_CODE_VERIFIER);
       }
     }
 
@@ -158,20 +209,24 @@ export class OAuthService {
         appId: data.appId,
         apps: user.allowedApps,
       },
-      { expiresIn: "1h", subject: user.id, audience: data.appId },
+      {
+        expiresIn: AUTH_CONFIG.OAUTH_ACCESS_TOKEN_EXPIRES_IN,
+        subject: user.id,
+        audience: data.appId,
+      },
     );
 
     return {
       access_token: accessToken,
-      token_type: "Bearer",
-      expires_in: 3600,
-      scope: "openid profile email",
+      token_type: AuthScheme.BEARER,
+      expires_in: AUTH_CONFIG.OAUTH_ACCESS_TOKEN_TTL_SECONDS,
+      scope: OIDC_SCOPES.DEFAULT_STRING,
     };
   }
 
   private async handleClientCredentials(dto: TokenDto) {
     if (!dto.client_id || !dto.client_secret) {
-      throw new BadRequestException("client_id and client_secret required");
+      throw new BadRequestException(OAUTH_ERRORS.CLIENT_CREDENTIALS_REQUIRED);
     }
 
     const app = await this.prisma.registeredApp.findFirst({
@@ -181,27 +236,31 @@ export class OAuthService {
     });
 
     if (!app || !app.isActive) {
-      throw new UnauthorizedException("Invalid client credentials or app disabled");
+      throw new UnauthorizedException(OAUTH_ERRORS.INVALID_CLIENT_CREDENTIALS);
     }
 
     const isValid = await bcrypt.compare(dto.client_secret, app.clientSecretHash);
     if (!isValid) {
-      throw new UnauthorizedException("Invalid client credentials");
+      throw new UnauthorizedException(OAUTH_ERRORS.INVALID_CLIENT_CREDENTIALS);
     }
 
     const token = await this.keypairService.signJwt(
       {
         sub: app.id,
         appId: app.appId,
-        type: "client_credentials",
+        type: JwtTokenType.CLIENT_CREDENTIALS,
       },
-      { expiresIn: "1h", subject: app.id, audience: app.appId },
+      {
+        expiresIn: AUTH_CONFIG.OAUTH_ACCESS_TOKEN_EXPIRES_IN,
+        subject: app.id,
+        audience: app.appId,
+      },
     );
 
     return {
       access_token: token,
-      token_type: "Bearer",
-      expires_in: 3600,
+      token_type: AuthScheme.BEARER,
+      expires_in: AUTH_CONFIG.OAUTH_ACCESS_TOKEN_TTL_SECONDS,
     };
   }
 }

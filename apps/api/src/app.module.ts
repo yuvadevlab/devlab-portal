@@ -77,7 +77,9 @@ query PlaceholderQuery {
     WebsocketModule,
     UsersModule,
     PlatformModule,
-    SupervisorModule,
+    ...(process.env.ENABLE_LOCAL_SUPERVISOR === "true" && process.env.NODE_ENV !== "production"
+      ? [SupervisorModule]
+      : []),
     HealthModule,
   ],
 })

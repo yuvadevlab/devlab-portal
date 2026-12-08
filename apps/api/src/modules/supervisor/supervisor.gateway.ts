@@ -19,11 +19,21 @@ import { Injectable, OnModuleInit } from "@nestjs/common";
 import { SupervisorService } from "./supervisor.service";
 import type { ProcessStatus, ProcessLogEntry } from "@yuva-devlab/supervisor";
 import { Logger } from "@yuva-devlab/logger";
+import { LOCALHOST_ORIGIN_REGEX } from "../../common/constants/defaults";
+import { SocketPath, SupervisorSocketEvent } from "../../common/constants/enums";
 
 @Injectable()
 @WebSocketGateway({
-  cors: { origin: "*" },
-  path: "/supervisor-events",
+  cors: {
+    origin: (origin, callback) => {
+      if (!origin || LOCALHOST_ORIGIN_REGEX.test(origin)) {
+        callback(null, true);
+        return;
+      }
+      callback(new Error("Supervisor WebSocket origin denied"), false);
+    },
+  },
+  path: SocketPath.SUPERVISOR_EVENTS,
 })
 export class SupervisorGateway
   implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect, OnModuleInit
@@ -36,7 +46,7 @@ export class SupervisorGateway
   constructor(private readonly supervisorService: SupervisorService) {}
 
   afterInit() {
-    this.logger.info("Supervisor WebSocket Gateway initialized at /supervisor-events");
+    this.logger.info(`Supervisor WebSocket Gateway initialized at ${SocketPath.SUPERVISOR_EVENTS}`);
   }
 
   handleConnection(client: Socket) {
@@ -53,15 +63,19 @@ export class SupervisorGateway
   onModuleInit(): void {
     this.supervisorService.onStateChange((status: ProcessStatus) => {
       if (this.server) {
-        this.server.emit("supervisor:state", status);
-        this.server.to(`process:${status.appId}`).emit("process:state", status);
+        this.server.emit(SupervisorSocketEvent.SUPERVISOR_STATE, status);
+        this.server
+          .to(`${SupervisorSocketEvent.PROCESS_ROOM_PREFIX}${status.appId}`)
+          .emit(SupervisorSocketEvent.PROCESS_STATE, status);
       }
     });
 
     this.supervisorService.onLog((entry: ProcessLogEntry) => {
       if (this.server) {
-        this.server.to(`process:${entry.appId}`).emit("process:log", entry);
-        this.server.emit("supervisor:log", entry);
+        this.server
+          .to(`${SupervisorSocketEvent.PROCESS_ROOM_PREFIX}${entry.appId}`)
+          .emit(SupervisorSocketEvent.PROCESS_LOG, entry);
+        this.server.emit(SupervisorSocketEvent.SUPERVISOR_LOG, entry);
       }
     });
   }
@@ -69,10 +83,10 @@ export class SupervisorGateway
   /**
    * Allows clients to subscribe to specific process log streams.
    */
-  @SubscribeMessage("subscribe:logs")
+  @SubscribeMessage(SupervisorSocketEvent.SUBSCRIBE_LOGS)
   handleSubscribeLogs(@ConnectedSocket() client: Socket, @MessageBody() data: { appId: string }) {
     if (data?.appId) {
-      const room = `process:${data.appId}`;
+      const room = `${SupervisorSocketEvent.PROCESS_ROOM_PREFIX}${data.appId}`;
       client.join(room);
       this.logger.debug(`Client ${client.id} joined room ${room}`);
       return { status: "subscribed", appId: data.appId };
@@ -83,10 +97,10 @@ export class SupervisorGateway
   /**
    * Allows clients to unsubscribe from specific process log streams.
    */
-  @SubscribeMessage("unsubscribe:logs")
+  @SubscribeMessage(SupervisorSocketEvent.UNSUBSCRIBE_LOGS)
   handleUnsubscribeLogs(@ConnectedSocket() client: Socket, @MessageBody() data: { appId: string }) {
     if (data?.appId) {
-      const room = `process:${data.appId}`;
+      const room = `${SupervisorSocketEvent.PROCESS_ROOM_PREFIX}${data.appId}`;
       client.leave(room);
       this.logger.debug(`Client ${client.id} left room ${room}`);
       return { status: "unsubscribed", appId: data.appId };

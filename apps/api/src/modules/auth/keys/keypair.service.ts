@@ -18,6 +18,7 @@ export class KeypairService implements OnModuleInit {
   private publicKey!: jose.CryptoKey | Uint8Array;
   private publicJwk!: jose.JWK;
   private previousPublicJwk: jose.JWK | null = null;
+  private previousPublicKey: jose.CryptoKey | Uint8Array | null = null;
   private publicPem = "";
   private keyId = "";
 
@@ -82,6 +83,7 @@ export class KeypairService implements OnModuleInit {
     const prevPublicPem = process.env.JWT_PREVIOUS_PUBLIC_KEY?.replace(/\\n/g, "\n").trim();
     if (prevPublicPem) {
       const prevKey = await jose.importSPKI(prevPublicPem, "RS256");
+      this.previousPublicKey = prevKey;
       const prevJwk = await jose.exportJWK(prevKey);
       const prevThumb = await jose.calculateJwkThumbprint(prevJwk, "sha256");
       this.previousPublicJwk = {
@@ -136,11 +138,17 @@ export class KeypairService implements OnModuleInit {
   }
 
   /**
-   * Verifies an RS256 JSON Web Token against the active public key.
+   * Verifies an RS256 JSON Web Token against the active (or previous rotated) public key.
    */
   async verifyJwt(token: string): Promise<jose.JWTVerifyResult> {
-    return jose.jwtVerify(token, this.publicKey, {
-      issuer: process.env.OIDC_ISSUER || "http://localhost:4000",
-    });
+    const issuer = process.env.OIDC_ISSUER || "http://localhost:4000";
+    try {
+      return await jose.jwtVerify(token, this.publicKey, { issuer });
+    } catch (primaryErr) {
+      if (this.previousPublicKey) {
+        return jose.jwtVerify(token, this.previousPublicKey, { issuer });
+      }
+      throw primaryErr;
+    }
   }
 }
