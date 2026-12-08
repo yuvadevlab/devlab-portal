@@ -32,7 +32,7 @@ export default async function DashboardLayout({
   await Promise.allSettled([
     prefetchAuthMe(queryClient, auth.token),
     prefetchNavigation(queryClient),
-    prefetchTenants(queryClient),
+    prefetchTenants(queryClient, auth.token),
     prefetchApps(queryClient, auth.token),
   ]);
 

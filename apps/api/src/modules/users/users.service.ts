@@ -251,4 +251,37 @@ export class UsersService {
     this.logger.info(`[updateUser] Updated user "${updated.email}" (${updated.id})`);
     return updated;
   }
+
+  /**
+   * Removes a team member within the caller's tenant (forbids self-deletion).
+   */
+  async removeUser(id: string, actor: { sub: string; role?: string; tenant_id?: string }) {
+    const isSuperAdmin = actor.role === UserRole.SUPER_ADMIN;
+    const isAdmin = actor.role === UserRole.ADMIN;
+    if (!isSuperAdmin && !isAdmin) {
+      throw new ForbiddenException("Only organization administrators can remove team members");
+    }
+    if (id === actor.sub) {
+      throw new ForbiddenException("You cannot remove your own account");
+    }
+    const existing = await this.prisma.user.findUnique({ where: { id } });
+    if (!existing) {
+      throw new NotFoundException(`User "${id}" not found`);
+    }
+    if (!isSuperAdmin && existing.tenantId !== actor.tenant_id) {
+      throw new ForbiddenException("Cannot remove users outside your organization tenant");
+    }
+    await this.prisma.user.delete({ where: { id } });
+    await this.prisma.auditLog.create({
+      data: {
+        action: AuditAction.USER_DELETED,
+        actorId: actor.sub,
+        targetType: AuditTargetType.USER,
+        targetId: id,
+        metadata: JSON.parse(JSON.stringify({ email: existing.email })),
+      },
+    });
+    this.logger.info(`[removeUser] Deleted user "${existing.email}" (${id})`);
+    return { deleted: true, id };
+  }
 }

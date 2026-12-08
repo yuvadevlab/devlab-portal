@@ -8,13 +8,15 @@ import { Module } from "@nestjs/common";
 import { AuthService } from "./auth.service";
 import { OAuthService } from "./oauth.service";
 import { AuthController } from "./auth.controller";
+import { GoogleOAuthController } from "./google-oauth.controller";
+import { GoogleOAuthService } from "./google-oauth.service";
 import { JwksController } from "./jwks.controller";
 import { KeypairService } from "./keys/keypair.service";
 import { AuthGuard } from "./auth.guard";
 
 @Module({
-  controllers: [AuthController, JwksController],
-  providers: [AuthService, OAuthService, KeypairService, AuthGuard],
-  exports: [AuthService, OAuthService, KeypairService, AuthGuard],
+  controllers: [AuthController, GoogleOAuthController, JwksController],
+  providers: [AuthService, OAuthService, GoogleOAuthService, KeypairService, AuthGuard],
+  exports: [AuthService, OAuthService, GoogleOAuthService, KeypairService, AuthGuard],
 })
 export class AuthModule {}

@@ -34,6 +34,7 @@ import { PortalInfoDialog } from "@/components/layout/portal-info-dialog";
 import { UI_COPY } from "@/lib/ui-copy";
 import { UserRole, AppAccessScope } from "@/lib/constants/enums";
 import type { RegisteredApp } from "@/lib/api-client";
+import { useAuthMeQuery } from "@/features/auth/api";
 import { useAppsQuery } from "@/features/apps/api";
 import { useUpdateMember } from "@/features/team/api";
 import type { UserMember } from "@/features/team/types";
@@ -65,6 +66,7 @@ export const TeamTable: React.FC<TeamTableProps> = ({
   const [search, setSearch] = useState("");
   const [editingMember, setEditingMember] = useState<UserMember | null>(null);
 
+  const { data: currentUser } = useAuthMeQuery();
   const { data: queriedApps = [] } = useAppsQuery();
   const updateMember = useUpdateMember();
   const resolvedApps = propApps && propApps.length > 0 ? propApps : queriedApps;
@@ -168,7 +170,7 @@ export const TeamTable: React.FC<TeamTableProps> = ({
           </TableHeader>
           <TableBody>
             {filteredMembers.map((m) => {
-              const isSelf = m.email.includes("admin@") || m.email.includes("yuvaraj@");
+              const isSelf = currentUser ? m.id === currentUser.id : false;
               return (
                 <TableRow key={m.id}>
                   {/* Member identity & authorized apps */}

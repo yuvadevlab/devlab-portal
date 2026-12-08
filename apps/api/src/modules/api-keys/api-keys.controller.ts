@@ -80,6 +80,20 @@ export class ApiKeysController {
   }
 
   /**
+   * Rotates an active API key (revokes the old key and issues a replacement).
+   */
+  @Post(":id/rotate")
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
+  async rotateApiKey(
+    @CurrentUser() user: { sub: string; role?: string; tenant_id?: string },
+    @Param("id") id: string,
+  ) {
+    this.logger.info(`[rotateApiKey] Rotating key "${id}" by actor=${user?.sub}`);
+    return this.apiKeysService.rotateApiKey(id, user.sub, user);
+  }
+
+  /**
    * Validates an API key from Authorization header or query parameter.
    */
   @Get("validate")

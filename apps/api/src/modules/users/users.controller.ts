@@ -6,6 +6,7 @@
 
 import {
   Controller,
+  Delete,
   Get,
   Patch,
   Post,
@@ -71,5 +72,21 @@ export class UsersController {
     }
     this.logger.info(`[updateUser] Updating user "${id}" by actor=${user.sub}`);
     return this.usersService.updateUser(id, dto, user);
+  }
+
+  /**
+   * Removes a team member from the organization (tenant-scoped, self-deletion forbidden).
+   */
+  @Delete(":id")
+  @UseGuards(AuthGuard)
+  async removeUser(
+    @Param("id") id: string,
+    @CurrentUser() user: { sub: string; role?: string; tenant_id?: string },
+  ) {
+    if (!user?.sub) {
+      throw new UnauthorizedException("Authenticated user identifier is required");
+    }
+    this.logger.info(`[removeUser] Removing user "${id}" by actor=${user.sub}`);
+    return this.usersService.removeUser(id, user);
   }
 }

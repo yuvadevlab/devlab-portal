@@ -20,6 +20,7 @@ import {
 import { API_KEY_ERRORS } from "../../common/constants/messages";
 import { isValidUuid } from "@yuva-devlab/regex";
 import { Logger } from "@yuva-devlab/logger";
+import { API_KEY_PUBLIC_SELECT, assertCanManageApiKey } from "./api-keys.helpers";
 
 @Injectable()
 export class ApiKeysService {
@@ -129,19 +130,7 @@ export class ApiKeysService {
 
     const keys = await this.prisma.apiKey.findMany({
       where,
-      select: {
-        id: true,
-        name: true,
-        keyPrefix: true,
-        appId: true,
-        userId: true,
-        scopes: true,
-        rateLimitRpm: true,
-        isRevoked: true,
-        lastUsedAt: true,
-        expiresAt: true,
-        createdAt: true,
-      },
+      select: API_KEY_PUBLIC_SELECT,
       orderBy: { createdAt: "desc" },
     });
     this.logger.info(`[listApiKeys] Found ${keys.length} API key(s)`);
@@ -162,15 +151,7 @@ export class ApiKeysService {
       throw new NotFoundException(`API key '${id}' not found`);
     }
 
-    const isSuperAdmin = user?.role === UserRole.SUPER_ADMIN;
-    const isAdmin = user?.role === UserRole.ADMIN;
-    const isOwner = key.userId === actorId;
-    const isSameTenant = key.user?.tenantId === user?.tenant_id;
-
-    if (!isSuperAdmin && !isOwner && !(isAdmin && isSameTenant)) {
-      this.logger.warn(`[revokeApiKey] Forbidden revocation of key '${id}' by actor=${actorId}`);
-      throw new ForbiddenException("You do not have permission to revoke this API key");
-    }
+    assertCanManageApiKey(key, actorId, user, "revoke");
 
     const updated = await this.prisma.apiKey.update({
       where: { id },
@@ -281,5 +262,36 @@ export class ApiKeysService {
     );
 
     return result;
+  }
+
+  /**
+   * Rotates an active API key: revokes the previous key and issues a replacement with the same metadata.
+   */
+  async rotateApiKey(
+    id: string,
+    actorId: string,
+    user?: { sub: string; role?: string; tenant_id?: string },
+  ) {
+    const existing = await this.prisma.apiKey.findUnique({
+      where: { id },
+      include: { app: { select: { appId: true } }, user: { select: { tenantId: true } } },
+    });
+    if (!existing) {
+      throw new NotFoundException(`API key '${id}' not found`);
+    }
+    assertCanManageApiKey(existing, actorId, user, "rotate");
+
+    await this.revokeApiKey(id, actorId, user);
+    return this.createApiKey(
+      actorId,
+      {
+        name: existing.name,
+        appId: existing.app.appId,
+        scopes: existing.scopes,
+        rateLimitRpm: existing.rateLimitRpm,
+        expiresAt: existing.expiresAt?.toISOString(),
+      },
+      user,
+    );
   }
 }
