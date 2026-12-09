@@ -40,7 +40,8 @@ export const API_BASE_URL =
   process.env.NEXT_PUBLIC_DEVLAB_PORTAL_API_URL || "http://localhost:4000";
 
 let cachedToken: string | null = null;
-let isPurgingSession = false;
+let isSessionInvalidated = false;
+let sessionVersion = 0;
 
 /**
  * Retrieves valid authentication token from browser storage or cookie.
@@ -96,8 +97,9 @@ export function getAuthToken(): string {
  * Clears client session tokens and triggers redirection to /login with mutex protection.
  */
 export function purgeClientSession(): void {
-  if (isPurgingSession) return;
-  isPurgingSession = true;
+  if (isSessionInvalidated) return;
+  isSessionInvalidated = true;
+  sessionVersion += 1;
   cachedToken = null;
 
   if (typeof window !== "undefined") {
@@ -118,13 +120,33 @@ export function purgeClientSession(): void {
   }
 }
 
+/**
+ * Resumes API requests after authentication succeeds with a fresh access token.
+ *
+ * @param accessToken - Newly issued, unexpired Portal access token
+ */
+export function resumeClientSession(accessToken: string): void {
+  const token = accessToken.trim();
+  if (!token || isJwtExpired(token)) {
+    throw new Error(AUTH_COPY.TOAST.SESSION_RESTORE_FAILED_DESC);
+  }
+
+  sessionVersion += 1;
+  cachedToken = token;
+  isSessionInvalidated = false;
+}
+
 /** Standard fetch wrapper with JSON serialization, bearer auth, and short-circuit 401 interception */
 async function fetchJson<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
-  if (isPurgingSession) {
+  if (isSessionInvalidated) {
     throw new Error(AUTH_COPY.TOAST.SESSION_EXPIRED_DESC);
   }
 
   const token = getAuthToken();
+  if (isSessionInvalidated) {
+    throw new Error(AUTH_COPY.TOAST.SESSION_EXPIRED_DESC);
+  }
+  const requestSessionVersion = sessionVersion;
   const headers: Record<string, string> = {
     [HttpHeader.CONTENT_TYPE]: ContentType.APPLICATION_JSON,
     ...(token ? { [HttpHeader.AUTHORIZATION]: `Bearer ${token}` } : {}),
@@ -133,7 +155,7 @@ async function fetchJson<T>(endpoint: string, options: RequestInit = {}): Promis
 
   const res = await fetch(`${API_BASE_URL}${endpoint}`, { ...options, headers });
   if (!res.ok) {
-    if (res.status === 401) {
+    if (res.status === 401 && requestSessionVersion === sessionVersion && !isSessionInvalidated) {
       if (typeof window !== "undefined") {
         try {
           window.sessionStorage.setItem(

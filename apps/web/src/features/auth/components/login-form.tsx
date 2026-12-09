@@ -10,7 +10,13 @@ import React, { useState, useMemo, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { SignIn, type AuthUser } from "@yuva-devlab/auth-client";
 import { toast } from "@devlab-portal/ui";
-import { API_BASE_URL, getAuthToken, purgeClientSession, api } from "@/lib/api-client";
+import {
+  API_BASE_URL,
+  getAuthToken,
+  purgeClientSession,
+  resumeClientSession,
+  api,
+} from "@/lib/api-client";
 import type { AppBrandingPayload } from "@/lib/branding";
 import { isJwtExpired, parseJwtClaims } from "@/lib/jwt";
 import { APP_ROUTES } from "@/lib/constants/routes";
@@ -157,6 +163,13 @@ export function LoginForm({
 
   // Enterprise SSO authentication success handler
   const handleSuccess = (user: AuthUser, token: string) => {
+    try {
+      resumeClientSession(token);
+    } catch (error) {
+      handleError(error instanceof Error ? error : new Error(AUTH_COPY.TOAST.LOGIN_ERROR_DESC));
+      return;
+    }
+
     const displayName = resolveUserDisplayName(user, token);
     const isExternalRedirect = Boolean(redirectParam && redirectParam !== APP_ROUTES.HOME);
 
