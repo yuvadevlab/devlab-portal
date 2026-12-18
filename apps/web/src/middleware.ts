@@ -81,7 +81,7 @@ export function middleware(request: NextRequest): NextResponse {
   // 2. Unauthenticated or expired users attempting to access protected internal routes get redirected to /login
   if (!isAuthenticated && !isAuthRoute && !isMarketingRoute) {
     const loginUrl = new URL(APP_ROUTES.LOGIN, request.url);
-    loginUrl.searchParams.set(AuthQueryParamKey.REDIRECT, pathname);
+    loginUrl.searchParams.set(AuthQueryParamKey.REDIRECT, `${pathname}${request.nextUrl.search}`);
     const response = NextResponse.redirect(loginUrl);
     if (tokenCookie) {
       response.cookies.delete(CookieKey.ACCESS_TOKEN);
