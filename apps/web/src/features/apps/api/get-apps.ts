@@ -8,6 +8,7 @@ import { useQuery, type QueryClient, type UseQueryResult } from "@tanstack/react
 import { api, type RegisteredApp } from "@/lib/api-client";
 import { serverFetch } from "@/lib/server-fetch";
 import { API_ROUTES } from "@/lib/constants/routes";
+import { QUERY_TIMINGS } from "@/lib/constants/timings";
 
 /** Canonical query key for registered application catalog */
 export const appsQueryKey = (): readonly ["apps"] => ["apps"] as const;
@@ -19,7 +20,8 @@ export function useAppsQuery(): UseQueryResult<RegisteredApp[], Error> {
   return useQuery<RegisteredApp[], Error>({
     queryKey: appsQueryKey(),
     queryFn: () => api.getApps(),
-    refetchInterval: 10000,
+    refetchInterval: QUERY_TIMINGS.APPS_REFETCH_INTERVAL_MS,
+    refetchIntervalInBackground: false,
   });
 }
 

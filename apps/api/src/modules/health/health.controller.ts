@@ -4,7 +4,7 @@
  * @module @devlab/portal-api/health
  */
 
-import { Controller, Get, HttpCode, HttpStatus } from "@nestjs/common";
+import { Controller, Get, HttpCode, HttpStatus, Query } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
 import { API_VERSION, BUILD_METADATA } from "../../common/constants/version";
 import { API_CONTROLLER_ROUTES } from "../../common/constants/routes";
@@ -22,20 +22,23 @@ export class HealthController {
    */
   @Get(API_CONTROLLER_ROUTES.HEALTH.PATHS)
   @HttpCode(HttpStatus.OK)
-  async getHealth() {
-    let dbStatus = DatabaseProbeStatus.CONNECTED;
-    try {
-      await this.prisma.$queryRaw`SELECT 1`;
-    } catch (err) {
-      this.logger.error("Database health check probe failed", err);
-      dbStatus = DatabaseProbeStatus.UNREACHABLE;
+  async getHealth(@Query("deep") deep?: string) {
+    let dbStatus = "skipped";
+    if (deep === "true") {
+      dbStatus = DatabaseProbeStatus.CONNECTED;
+      try {
+        await this.prisma.$queryRaw`SELECT 1`;
+      } catch (err) {
+        this.logger.error("Database health check probe failed", err);
+        dbStatus = DatabaseProbeStatus.UNREACHABLE;
+      }
     }
 
     return {
       status:
-        dbStatus === DatabaseProbeStatus.CONNECTED
-          ? HealthCheckStatus.OK
-          : HealthCheckStatus.DEGRADED,
+        dbStatus === DatabaseProbeStatus.UNREACHABLE
+          ? HealthCheckStatus.DEGRADED
+          : HealthCheckStatus.OK,
       service: "devlab-portal-api",
       version: API_VERSION,
       build: BUILD_METADATA,

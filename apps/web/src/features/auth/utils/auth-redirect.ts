@@ -5,14 +5,33 @@
  */
 
 import { api } from "@/lib/api-client";
-import { APP_ROUTES, REDIRECT_ORIGIN_ALLOWLIST } from "@/lib/constants/routes";
+import { APP_ROUTES, EXTERNAL_ROUTES, REDIRECT_ORIGIN_ALLOWLIST } from "@/lib/constants/routes";
 import { AuthToastType, AuthQueryParamKey } from "../types";
 import { setPendingAuthToast } from "./auth-toast";
 import { AUTH_COPY } from "@/lib/ui-copy/auth";
 
+const TRUSTED_ECOSYSTEM_ORIGINS: ReadonlySet<string> = new Set(
+  [
+    EXTERNAL_ROUTES.FIN_AI,
+    EXTERNAL_ROUTES.AI_STUDIO,
+    EXTERNAL_ROUTES.ORCHESTR_AI,
+    EXTERNAL_ROUTES.DEVLAB_GUARD,
+    EXTERNAL_ROUTES.DEVLAB_LOGS,
+    EXTERNAL_ROUTES.INCIDENT_AI,
+    EXTERNAL_ROUTES.PORTAL,
+  ].flatMap((rawUrl) => {
+    try {
+      return [new URL(rawUrl).origin];
+    } catch {
+      return [];
+    }
+  }),
+);
+
 function isAllowedRedirectOrigin(parsed: URL, registeredOrigins: readonly string[]): boolean {
   if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return false;
   if (parsed.origin === window.location.origin) return true;
+  if (TRUSTED_ECOSYSTEM_ORIGINS.has(parsed.origin)) return true;
   if (parsed.protocol === "http:") {
     return REDIRECT_ORIGIN_ALLOWLIST.LOCAL_HOSTS.includes(parsed.hostname.toLowerCase());
   }

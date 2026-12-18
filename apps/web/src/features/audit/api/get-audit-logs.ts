@@ -8,6 +8,7 @@ import { useQuery, type QueryClient, type UseQueryResult } from "@tanstack/react
 import { api, type AuditLog } from "@/lib/api-client";
 import { serverFetch } from "@/lib/server-fetch";
 import { API_ROUTES } from "@/lib/constants/routes";
+import { QUERY_TIMINGS } from "@/lib/constants/timings";
 
 /** Canonical query key for security audit logs */
 export const auditLogsQueryKey = (limit = 100): readonly ["audit-logs", number] =>
@@ -22,7 +23,8 @@ export function useAuditLogsQuery(limit = 100): UseQueryResult<AuditLog[], Error
   return useQuery<AuditLog[], Error>({
     queryKey: auditLogsQueryKey(limit),
     queryFn: () => api.getAuditLogs(limit),
-    refetchInterval: 10000,
+    refetchInterval: QUERY_TIMINGS.AUDIT_LOGS_REFETCH_INTERVAL_MS,
+    refetchIntervalInBackground: false,
   });
 }
 

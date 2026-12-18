@@ -86,6 +86,7 @@ export const SOCKET_EVENTS = {
 export const EXTERNAL_ROUTES = {
   DOCS: process.env.NEXT_PUBLIC_DOCS_URL || "https://github.com/yuvadevlab",
   FIN_AI: process.env.NEXT_PUBLIC_FINAI_URL || "https://fin-ai-yuvadevlab.vercel.app",
+  AI_STUDIO: process.env.NEXT_PUBLIC_AI_STUDIO_URL || "https://ai-studio-yuvadevlab.vercel.app",
   ORCHESTR_AI:
     process.env.NEXT_PUBLIC_ORCHESTRAI_URL || "https://orchestr-ai-yuvadevlab.vercel.app",
   DEVLAB_GUARD: process.env.NEXT_PUBLIC_GUARD_URL || "https://guard-yuvadevlab.vercel.app",
