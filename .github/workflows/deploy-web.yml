@@ -1,0 +1,33 @@
+name: ▲ Deploy Portal Web to Vercel
+run-name: "▲ Deploy Portal Web [Staging → Prod] — ${{ github.sha }}"
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "apps/web/**"
+      - "packages/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/deploy-web.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-web-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    uses: yuvadevlab/.github/.github/workflows/reusable-deploy-vercel.yml@main
+    with:
+      app-dir: "apps/web"
+      vercel-org-id: "team_fW0qyZrycvNcoUp9wonfwATQ"
+      vercel-project-id: "prj_b9M7ele3SP2T4A1lclOvKKH1V0tt"
+      staging-alias: "portal-staging-yuvadevlab.vercel.app"
+      node-version: "22"
+    secrets: inherit
