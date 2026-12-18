@@ -13,9 +13,10 @@ import { probeAppHealth, AppHealthResult } from "./apps-health-checker";
 @Injectable()
 export class AppsHealthService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger("AppsHealthService");
-  private readonly cache = new Map<string, AppHealthResult>();
+  private readonly cache = new Map<string, { result: AppHealthResult; cachedAt: number }>();
   private timer: NodeJS.Timeout | null = null;
   private isPolling = false;
+  private static readonly MEMORY_CACHE_TTL_MS = 60_000;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -23,12 +24,17 @@ export class AppsHealthService implements OnModuleInit, OnModuleDestroy {
   ) {}
 
   /**
-   * Starts background health check polling cycle upon module initialization.
+   * Starts background health check polling only when explicitly enabled.
+   * Disabled by default so serverless/Neon compute can scale to zero during idle periods.
    */
   onModuleInit(): void {
-    setTimeout(() => void this.poll(), 2000);
-    this.timer = setInterval(() => void this.poll(), 20000);
-    this.logger.info("Background health poller started (20s interval)");
+    if (process.env.ENABLE_BACKGROUND_HEALTH_POLLER === "true") {
+      setTimeout(() => void this.poll(), 2000);
+      this.timer = setInterval(() => void this.poll(), 60_000);
+      this.logger.info("Background health poller started (60s interval)");
+    } else {
+      this.logger.info("Background health poller disabled (on-demand + Redis cached)");
+    }
   }
 
   /**
@@ -56,8 +62,9 @@ export class AppsHealthService implements OnModuleInit, OnModuleDestroy {
       await Promise.all(
         apps.map(async (app) => {
           const result = await probeAppHealth(app);
-          this.cache.set(app.id, result);
-          this.cache.set(app.appId, result);
+          const entry = { result, cachedAt: Date.now() };
+          this.cache.set(app.id, entry);
+          this.cache.set(app.appId, entry);
 
           if (this.redis.isAvailable()) {
             try {
@@ -88,16 +95,20 @@ export class AppsHealthService implements OnModuleInit, OnModuleDestroy {
     isActive: boolean;
     healthUrl?: string | null;
   }): Promise<AppHealthResult> {
+    const now = Date.now();
     const cached = this.cache.get(app.id) || this.cache.get(app.appId);
-    if (cached) return cached;
+    if (cached && now - cached.cachedAt < AppsHealthService.MEMORY_CACHE_TTL_MS) {
+      return cached.result;
+    }
 
     if (this.redis.isAvailable()) {
       try {
         const raw = await this.redis.getClient().get(`app:health:${app.appId}`);
         if (raw) {
           const parsed = JSON.parse(raw) as AppHealthResult;
-          this.cache.set(app.id, parsed);
-          this.cache.set(app.appId, parsed);
+          const entry = { result: parsed, cachedAt: now };
+          this.cache.set(app.id, entry);
+          this.cache.set(app.appId, entry);
           return parsed;
         }
       } catch {
@@ -106,8 +117,15 @@ export class AppsHealthService implements OnModuleInit, OnModuleDestroy {
     }
 
     const fresh = await probeAppHealth(app);
-    this.cache.set(app.id, fresh);
-    this.cache.set(app.appId, fresh);
+    const entry = { result: fresh, cachedAt: now };
+    this.cache.set(app.id, entry);
+    this.cache.set(app.appId, entry);
+    if (this.redis.isAvailable()) {
+      void this.redis
+        .getClient()
+        .set(`app:health:${app.appId}`, JSON.stringify(fresh), "EX", 60)
+        .catch(() => {});
+    }
     return fresh;
   }
 }

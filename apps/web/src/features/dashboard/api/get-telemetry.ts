@@ -20,8 +20,9 @@ export function useTelemetryQuery(): UseQueryResult<SystemTelemetry, Error> {
   return useQuery<SystemTelemetry, Error>({
     queryKey: telemetryQueryKey(),
     queryFn: () => api.getTelemetry(),
-    refetchInterval: 10_000,
-    staleTime: 5_000,
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
+    staleTime: 15_000,
   });
 }
 
