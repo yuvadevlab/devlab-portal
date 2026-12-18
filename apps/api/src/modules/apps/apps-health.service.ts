@@ -8,12 +8,13 @@ import { Injectable, OnModuleInit, OnModuleDestroy } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
 import { RedisService } from "../redis/redis.service";
 import { Logger } from "@yuva-devlab/logger";
+import { HEALTH_PROBE_CONFIG } from "../../common/constants/timings";
 import { probeAppHealth, AppHealthResult } from "./apps-health-checker";
 
 @Injectable()
 export class AppsHealthService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger("AppsHealthService");
-  private readonly cache = new Map<string, AppHealthResult>();
+  private readonly cache = new Map<string, { result: AppHealthResult; cachedAt: number }>();
   private timer: NodeJS.Timeout | null = null;
   private isPolling = false;
 
@@ -23,12 +24,19 @@ export class AppsHealthService implements OnModuleInit, OnModuleDestroy {
   ) {}
 
   /**
-   * Starts background health check polling cycle upon module initialization.
+   * Starts background health check polling only when explicitly enabled.
+   * Disabled by default so serverless/Neon compute can scale to zero during idle periods.
    */
   onModuleInit(): void {
-    setTimeout(() => void this.poll(), 2000);
-    this.timer = setInterval(() => void this.poll(), 20000);
-    this.logger.info("Background health poller started (20s interval)");
+    if (process.env.ENABLE_BACKGROUND_HEALTH_POLLER === "true") {
+      setTimeout(() => void this.poll(), HEALTH_PROBE_CONFIG.INITIAL_POLL_DELAY_MS);
+      this.timer = setInterval(() => void this.poll(), HEALTH_PROBE_CONFIG.POLL_INTERVAL_MS);
+      this.logger.info(
+        `Background health poller started (${HEALTH_PROBE_CONFIG.POLL_INTERVAL_MS}ms interval)`,
+      );
+    } else {
+      this.logger.info("Background health poller disabled (on-demand + Redis cached)");
+    }
   }
 
   /**
@@ -56,14 +64,20 @@ export class AppsHealthService implements OnModuleInit, OnModuleDestroy {
       await Promise.all(
         apps.map(async (app) => {
           const result = await probeAppHealth(app);
-          this.cache.set(app.id, result);
-          this.cache.set(app.appId, result);
+          const entry = { result, cachedAt: Date.now() };
+          this.cache.set(app.id, entry);
+          this.cache.set(app.appId, entry);
 
           if (this.redis.isAvailable()) {
             try {
               await this.redis
                 .getClient()
-                .set(`app:health:${app.appId}`, JSON.stringify(result), "EX", 60);
+                .set(
+                  `app:health:${app.appId}`,
+                  JSON.stringify(result),
+                  "EX",
+                  HEALTH_PROBE_CONFIG.REDIS_CACHE_TTL_SECONDS,
+                );
             } catch (err) {
               this.logger.warn(
                 `Redis cache write failed for ${app.appId}: ${(err as Error).message}`,
@@ -88,16 +102,20 @@ export class AppsHealthService implements OnModuleInit, OnModuleDestroy {
     isActive: boolean;
     healthUrl?: string | null;
   }): Promise<AppHealthResult> {
+    const now = Date.now();
     const cached = this.cache.get(app.id) || this.cache.get(app.appId);
-    if (cached) return cached;
+    if (cached && now - cached.cachedAt < HEALTH_PROBE_CONFIG.MEMORY_CACHE_TTL_MS) {
+      return cached.result;
+    }
 
     if (this.redis.isAvailable()) {
       try {
         const raw = await this.redis.getClient().get(`app:health:${app.appId}`);
         if (raw) {
           const parsed = JSON.parse(raw) as AppHealthResult;
-          this.cache.set(app.id, parsed);
-          this.cache.set(app.appId, parsed);
+          const entry = { result: parsed, cachedAt: now };
+          this.cache.set(app.id, entry);
+          this.cache.set(app.appId, entry);
           return parsed;
         }
       } catch {
@@ -106,8 +124,20 @@ export class AppsHealthService implements OnModuleInit, OnModuleDestroy {
     }
 
     const fresh = await probeAppHealth(app);
-    this.cache.set(app.id, fresh);
-    this.cache.set(app.appId, fresh);
+    const entry = { result: fresh, cachedAt: now };
+    this.cache.set(app.id, entry);
+    this.cache.set(app.appId, entry);
+    if (this.redis.isAvailable()) {
+      void this.redis
+        .getClient()
+        .set(
+          `app:health:${app.appId}`,
+          JSON.stringify(fresh),
+          "EX",
+          HEALTH_PROBE_CONFIG.REDIS_CACHE_TTL_SECONDS,
+        )
+        .catch(() => {});
+    }
     return fresh;
   }
 }

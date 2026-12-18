@@ -8,6 +8,7 @@ import { useQuery, type QueryClient, type UseQueryResult } from "@tanstack/react
 import { api, type SystemTelemetry } from "@/lib/api-client";
 import { serverFetch } from "@/lib/server-fetch";
 import { API_ROUTES } from "@/lib/constants/routes";
+import { QUERY_TIMINGS } from "@/lib/constants/timings";
 
 /** Canonical query key for live platform telemetry */
 export const telemetryQueryKey = (): readonly ["platform-telemetry"] =>
@@ -20,8 +21,9 @@ export function useTelemetryQuery(): UseQueryResult<SystemTelemetry, Error> {
   return useQuery<SystemTelemetry, Error>({
     queryKey: telemetryQueryKey(),
     queryFn: () => api.getTelemetry(),
-    refetchInterval: 10_000,
-    staleTime: 5_000,
+    refetchInterval: QUERY_TIMINGS.TELEMETRY_REFETCH_INTERVAL_MS,
+    refetchIntervalInBackground: false,
+    staleTime: QUERY_TIMINGS.TELEMETRY_STALE_TIME_MS,
   });
 }
 
