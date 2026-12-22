@@ -1,5 +1,5 @@
 name: 🚢 Deploy Portal API to Google Cloud Run
-run-name: "🚢 Deploy Portal API [Trunk → Staging → Prod] — ${{ github.sha }}"
+run-name: "🚢 Deploy Portal API [Staging] — ${{ github.sha }}"
 
 on:
   push:
@@ -33,87 +33,16 @@ jobs:
       node-version: "22"
       run-tests: true
 
-  build-and-deploy-staging:
-    name: 🧪 Build Once & Deploy Staging (us-east1)
+  deploy-staging:
     needs: [validate]
-    environment: staging
-    runs-on: ubuntu-latest
-    outputs:
-      image: ${{ steps.meta.outputs.image }}
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Authenticate to Google Cloud via WIF
-        uses: google-github-actions/auth@v2
-        with:
-          workload_identity_provider: ${{ secrets.WIF_PROVIDER }}
-          service_account: ${{ secrets.WIF_SERVICE_ACCOUNT }}
-
-      - name: Set up Cloud SDK
-        uses: google-github-actions/setup-gcloud@v2
-
-      - name: Configure Docker for Google Artifact Registry
-        run: gcloud auth configure-docker us-east1-docker.pkg.dev --quiet
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Resolve Image Metadata
-        id: meta
-        run: |
-          IMAGE_TAG="us-east1-docker.pkg.dev/project-cbe181a6-46e7-4c7c-8e8/cloud-run-source-deploy/devlab-portal-api:${{ github.sha }}"
-          echo "image=${IMAGE_TAG}" >> "$GITHUB_OUTPUT"
-
-      - name: Build and Push Immutable Container
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: Dockerfile.api
-          push: true
-          tags: |
-            ${{ steps.meta.outputs.image }}
-            us-east1-docker.pkg.dev/project-cbe181a6-46e7-4c7c-8e8/cloud-run-source-deploy/devlab-portal-api:latest
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-      - name: Fetch Staging API Secrets from Infisical
-        uses: Infisical/secrets-action@v1
-        with:
-          method: universal
-          client-id: ${{ secrets.INFISICAL_CLIENT_ID }}
-          client-secret: ${{ secrets.INFISICAL_CLIENT_SECRET }}
-          project-slug: devlab-portal-5i-ln
-          env-slug: staging
-          secret-path: /api
-
-      - name: Deploy Staging to Cloud Run
-        run: |
-          gcloud run deploy "devlab-portal-api-staging" \
-            --image "${{ steps.meta.outputs.image }}" \
-            --region us-east1 \
-            --allow-unauthenticated \
-            --port 4000 \
-            --memory 512Mi \
-            --cpu 1 \
-            --cpu-boost \
-            --min-instances 0 \
-            --max-instances 2 \
-            --cpu-throttling \
-            --concurrency 80 \
-            --startup-probe=httpGet.path=/api/v1/health,httpGet.port=4000,initialDelaySeconds=0,periodSeconds=10,timeoutSeconds=5,failureThreshold=3 \
-            --liveness-probe=httpGet.path=/api/v1/health,httpGet.port=4000,initialDelaySeconds=0,periodSeconds=30,timeoutSeconds=5,failureThreshold=3 \
-            --set-env-vars "^;;^\
-          NODE_ENV=${NODE_ENV:-development};;\
-          DATABASE_URL=${DATABASE_URL};;\
-          REDIS_URL=${REDIS_URL};;\
-          SESSION_SECRET=${SESSION_SECRET};;\
-          PORTAL_ORIGIN=${PORTAL_ORIGIN};;\
-          CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS};;\
-          OIDC_ISSUER=${OIDC_ISSUER:-https://devlab-portal-api-staging-293436328335.us-east1.run.app}" \
-            --quiet
-
-      - name: Smoke Check Staging Health
-        run: |
-          STAGING_URL=$(gcloud run services describe "devlab-portal-api-staging" --region us-east1 --format 'value(status.url)')
-          curl -fsS --retry 3 --retry-delay 5 "${STAGING_URL}/api/v1/health"
+    uses: yuvadevlab/.github/.github/workflows/reusable-deploy-cloudrun.yml@main
+    with:
+      service-name: devlab-portal-api-staging
+      image-name: devlab-portal-api
+      dockerfile: Dockerfile.api
+      port: 4000
+      infisical-project-slug: devlab-portal-5i-ln
+      infisical-env-slug: staging
+      infisical-secret-path: /api
+      env-var-keys: "NODE_ENV,DATABASE_URL,REDIS_URL,SESSION_SECRET,PORTAL_ORIGIN,CORS_ALLOWED_ORIGINS,OIDC_ISSUER"
+    secrets: inherit
