@@ -1,0 +1,21 @@
+name: 🚀 Promote Portal Web to Production
+run-name: "🚀 Promote Portal Web → Prod"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: promote-web-portal
+  cancel-in-progress: false
+
+jobs:
+  promote-prod:
+    uses: yuvadevlab/.github/.github/workflows/reusable-promote-vercel.yml@main
+    with:
+      vercel-org-id: "team_fW0qyZrycvNcoUp9wonfwATQ"
+      vercel-project-id: "prj_b9M7ele3SP2T4A1lclOvKKH1V0tt"
+      node-version: "22"
+    secrets: inherit
