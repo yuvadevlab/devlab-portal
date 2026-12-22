@@ -88,19 +88,27 @@ graph TD
 
 ## Local Quickstart
 
+### Prerequisites
+
+- Node.js `>=22` and `pnpm@12.5.1`
+- [Infisical CLI](https://infisical.com/docs/cli/overview) (`brew install infisical/get-cli/infisical && infisical login`) — repo is pre-linked via `.infisical.json`
+
 ```bash
 # 1. Install dependencies and generate Prisma client
 pnpm install
 
-# 2. Configure environment files
-cp apps/api/.env.example apps/api/.env
-cp apps/web/.env.example apps/web/.env.local
+# 2. Authenticate with Infisical (one-time per machine; zero .env secrets on disk)
+infisical login
 
 # 3. Push schema & seed initial tenant/admin data
 pnpm db:push
 pnpm db:seed
 
-# 4. Run Portal Web (:3000) and Portal API (:4000)
+# 4. Start services with live dev secrets from Infisical
+pnpm dev:api  # Portal Control Plane API (:4000)
+pnpm dev:web  # Portal Web Console (:3000)
+
+# Or run with local .env files copied from .env.example:
 pnpm dev
 
 # 5. Typecheck and lint

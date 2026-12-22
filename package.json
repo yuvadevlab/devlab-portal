@@ -8,6 +8,8 @@
   "packageManager": "pnpm@12.5.1",
   "scripts": {
     "dev": "turbo dev",
+    "dev:api": "infisical run --env=dev --path=/api -- pnpm --filter @devlab/portal-api dev",
+    "dev:web": "infisical run --env=dev --path=/web -- pnpm --filter @devlab/portal-web dev",
     "build": "turbo build",
     "start": "turbo start",
     "clean": "turbo clean",
