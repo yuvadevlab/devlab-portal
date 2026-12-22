@@ -77,6 +77,16 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Fetch Staging API Secrets from Infisical
+        uses: Infisical/secrets-action@v1
+        with:
+          method: universal
+          client-id: ${{ secrets.INFISICAL_CLIENT_ID }}
+          client-secret: ${{ secrets.INFISICAL_CLIENT_SECRET }}
+          project-slug: devlab-portal-5i-ln
+          env-slug: staging
+          secret-path: /api
+
       - name: Deploy Staging to Cloud Run
         run: |
           gcloud run deploy "devlab-portal-api-staging" \
@@ -94,13 +104,13 @@ jobs:
             --startup-probe=httpGet.path=/api/v1/health,httpGet.port=4000,initialDelaySeconds=0,periodSeconds=10,timeoutSeconds=5,failureThreshold=3 \
             --liveness-probe=httpGet.path=/api/v1/health,httpGet.port=4000,initialDelaySeconds=0,periodSeconds=30,timeoutSeconds=5,failureThreshold=3 \
             --set-env-vars "^;;^\
-          NODE_ENV=development;;\
-          DATABASE_URL=${{ secrets.DATABASE_URL }};;\
-          REDIS_URL=${{ secrets.REDIS_URL }};;\
-          SESSION_SECRET=${{ secrets.SESSION_SECRET }};;\
-          PORTAL_ORIGIN=${{ vars.PORTAL_ORIGIN }};;\
-          CORS_ALLOWED_ORIGINS=${{ vars.CORS_ALLOWED_ORIGINS }};;\
-          OIDC_ISSUER=https://devlab-portal-api-staging-293436328335.us-east1.run.app" \
+          NODE_ENV=${NODE_ENV:-development};;\
+          DATABASE_URL=${DATABASE_URL};;\
+          REDIS_URL=${REDIS_URL};;\
+          SESSION_SECRET=${SESSION_SECRET};;\
+          PORTAL_ORIGIN=${PORTAL_ORIGIN};;\
+          CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS};;\
+          OIDC_ISSUER=${OIDC_ISSUER:-https://devlab-portal-api-staging-293436328335.us-east1.run.app}" \
             --quiet
 
       - name: Smoke Check Staging Health
@@ -123,6 +133,16 @@ jobs:
       - name: Set up Cloud SDK
         uses: google-github-actions/setup-gcloud@v2
 
+      - name: Fetch Prod API Secrets from Infisical
+        uses: Infisical/secrets-action@v1
+        with:
+          method: universal
+          client-id: ${{ secrets.INFISICAL_CLIENT_ID }}
+          client-secret: ${{ secrets.INFISICAL_CLIENT_SECRET }}
+          project-slug: devlab-portal-5i-ln
+          env-slug: prod
+          secret-path: /api
+
       - name: Deploy Production to Cloud Run
         run: |
           gcloud run deploy "devlab-portal-api" \
@@ -140,11 +160,11 @@ jobs:
             --startup-probe=httpGet.path=/api/v1/health,httpGet.port=4000,initialDelaySeconds=0,periodSeconds=10,timeoutSeconds=5,failureThreshold=3 \
             --liveness-probe=httpGet.path=/api/v1/health,httpGet.port=4000,initialDelaySeconds=0,periodSeconds=30,timeoutSeconds=5,failureThreshold=3 \
             --set-env-vars "^;;^\
-          NODE_ENV=production;;\
-          DATABASE_URL=${{ secrets.DATABASE_URL }};;\
-          REDIS_URL=${{ secrets.REDIS_URL }};;\
-          SESSION_SECRET=${{ secrets.SESSION_SECRET }};;\
-          PORTAL_ORIGIN=${{ vars.PORTAL_ORIGIN }};;\
-          CORS_ALLOWED_ORIGINS=${{ vars.CORS_ALLOWED_ORIGINS }};;\
-          OIDC_ISSUER=https://devlab-portal-api-293436328335.us-east1.run.app" \
+          NODE_ENV=${NODE_ENV:-production};;\
+          DATABASE_URL=${DATABASE_URL};;\
+          REDIS_URL=${REDIS_URL};;\
+          SESSION_SECRET=${SESSION_SECRET};;\
+          PORTAL_ORIGIN=${PORTAL_ORIGIN};;\
+          CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS};;\
+          OIDC_ISSUER=${OIDC_ISSUER:-https://devlab-portal-api-293436328335.us-east1.run.app}" \
             --quiet
