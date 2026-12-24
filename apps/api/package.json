@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "nest start --watch",
+    "dev:infisical": "infisical run --env=dev --path=/api -- nest start --watch",
     "build": "nest build",
     "start": "node dist/src/main.js",
     "typecheck": "tsc --noEmit",
