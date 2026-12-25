@@ -61,7 +61,7 @@ export const APPS_WIZARD_COPY = {
     NAME: "Application name",
     NAME_PLACEHOLDER: "IncidentAI SRE War Room",
     APP_ID: "App identifier",
-    APP_ID_PLACEHOLDER: "incidentai",
+    APP_ID_PLACEHOLDER: "incident-ai",
     URL_SLUG: "URL slug",
     DESCRIPTION: "Description",
     DESCRIPTION_PLACEHOLDER: "What does your application do?",

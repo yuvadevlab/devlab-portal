@@ -18,7 +18,7 @@ const ACRONYMS = new Set(["ai", "api", "sso", "iam", "id", "ui", "sdk", "cli", "
  * Dynamically formats an application slug into human-readable Title Case with preserved acronyms.
  * Completely eliminates hardcoded application name mappings.
  *
- * @param slug - Application slug or brand identifier (e.g. "finai", "orchestrai", "custom-service")
+ * @param slug - Application slug or brand identifier (e.g. "fin-ai", "orchestr-ai", "custom-service")
  * @returns Standardized, formatted application title
  */
 export function formatDynamicAppName(slug: string): string {
@@ -44,7 +44,7 @@ export function formatDynamicAppName(slug: string): string {
  * Resolves human-readable brand name for an ecosystem app from query parameters, URLs, or API catalog.
  * Tenant-aware with zero hardcoded application dictionaries.
  *
- * @param appParam - Brand or app identifier slug (e.g. "finai")
+ * @param appParam - Brand or app identifier slug (e.g. "fin-ai")
  * @param redirectUrl - Target redirect URL containing destination hints
  * @param registeredApps - Optional registered applications fetched from tenant API
  * @returns Standardized application name

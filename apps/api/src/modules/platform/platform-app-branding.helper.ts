@@ -6,6 +6,7 @@
 
 const HEX_6_REGEX = /^#([0-9a-f]{6})$/i;
 const HEX_3_REGEX = /^#([0-9a-f]{3})$/i;
+const NAMED_COLOR_HEX: Readonly<Record<string, string>> = { teal: "#008080" };
 const OKLCH_COLOR_REGEX = /^oklch\(\s*([0-9.]+%?)\s+[0-9.]+\s+[0-9.]+(?:\s*\/\s*[0-9.%]+)?\s*\)$/i;
 const RGB_OR_HSL_REGEX =
   /^(?:rgba?|hsla?)\(\s*[0-9.%\s,/+-]+(?:deg|rad|grad|turn)?[0-9.%\s,/+-]*\)$/i;
@@ -48,6 +49,15 @@ export function resolveBrandColorTokens(rawColor?: string | null): {
 
   if (HEX_3_REGEX.test(trimmed)) {
     const lum = hexLuminance(expandHex3(trimmed));
+    return {
+      primaryColor: trimmed,
+      primaryForeground: lum > 0.55 ? DARK_FOREGROUND : LIGHT_FOREGROUND,
+    };
+  }
+
+  const namedColorHex = NAMED_COLOR_HEX[trimmed.toLowerCase()];
+  if (namedColorHex) {
+    const lum = hexLuminance(namedColorHex);
     return {
       primaryColor: trimmed,
       primaryForeground: lum > 0.55 ? DARK_FOREGROUND : LIGHT_FOREGROUND,
