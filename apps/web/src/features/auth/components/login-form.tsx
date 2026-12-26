@@ -226,7 +226,7 @@ export function LoginForm({
     [appParam, initialBranding, resolvedAppName],
   );
 
-  const brandTheme = appParam ?? AuthBrandTheme.PORTAL;
+  const brandTheme = AuthBrandTheme.PORTAL;
 
   if (handoff?.isHandoff) {
     return (
@@ -242,8 +242,8 @@ export function LoginForm({
   return (
     <SignIn
       apiBaseUrl={apiBaseUrl}
-      brand={brandTheme}
-      theme={brandTheme}
+      brand={initialBranding?.primaryColor ? undefined : brandTheme}
+      theme={initialBranding?.primaryColor ? undefined : brandTheme}
       onSuccess={handleSuccess}
       onError={handleError}
       forgotPasswordUrl={forgotPasswordUrl}

@@ -49,20 +49,20 @@ export class PlatformAppStatusService {
   private async findRegisteredApp(idOrAppId: string) {
     const raw = idOrAppId.trim();
     const normalized = raw.toLowerCase();
-    const stripped = normalized.replace(/^devlab-/, "");
-    const prefixed = `devlab-${stripped}`;
-
-    const orConditions: Array<{
-      id?: string;
-      appId?: string;
-      slug?: string;
-    }> = [
-      { appId: normalized },
-      { appId: prefixed },
-      { appId: stripped },
-      { slug: normalized },
-      { slug: prefixed },
-      { slug: stripped },
+    const bare = normalized.replace(/^devlab-/, "");
+    const compactAiId = bare.replace(/^([a-z]+)-ai$/, "$1ai");
+    const hyphenatedAiId = bare.replace(/^([a-z]+)ai$/, "$1-ai");
+    const candidates = new Set([
+      normalized,
+      bare,
+      `devlab-${bare}`,
+      compactAiId,
+      hyphenatedAiId,
+      `devlab-${compactAiId}`,
+      `devlab-${hyphenatedAiId}`,
+    ]);
+    const orConditions: Array<{ id?: string; appId?: string; slug?: string }> = [
+      ...Array.from(candidates).flatMap((candidate) => [{ appId: candidate }, { slug: candidate }]),
     ];
 
     if (UUID_REGEX.test(raw)) {
