@@ -7,7 +7,7 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight, ShieldCheck, Zap, KeyRound, Sparkles } from "lucide-react";
-import { Button } from "@devlab-portal/ui";
+import { Button, Text, UIHeading } from "@devlab-portal/ui";
 import { ROUTES } from "@/lib/constants/routes";
 import { UI_COPY } from "@/lib/ui-copy";
 
@@ -24,12 +24,12 @@ export const HeroSection: React.FC = () => {
           <span>{badgeCopy.CONTROL_PLANE}</span>
         </div>
 
-        <h1 className="portal-mkt-hero-title">
+        <UIHeading as="h1" className="portal-mkt-hero-title">
           {heroCopy.HEADLINE_PREFIX}{" "}
           <span className="portal-mkt-hero-accent">{heroCopy.HEADLINE_ACCENT}</span>
-        </h1>
+        </UIHeading>
 
-        <p className="portal-mkt-hero-sub">{heroCopy.SUBTITLE}</p>
+        <Text className="portal-mkt-hero-sub">{heroCopy.SUBTITLE}</Text>
 
         <div className="portal-mkt-hero-actions">
           <Link href={ROUTES.LOGIN}>

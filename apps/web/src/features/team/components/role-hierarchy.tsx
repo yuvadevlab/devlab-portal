@@ -9,6 +9,7 @@
 import React from "react";
 import { ShieldCheck } from "lucide-react";
 import { UI_COPY } from "@/lib/ui-copy";
+import { Text } from "@devlab-portal/ui";
 
 /**
  * Visual overview rendering the six RBAC role tiers (from super_admin down to member),
@@ -63,7 +64,7 @@ export const RoleHierarchy: React.FC = () => {
               <span className="role-item-index">{item.index}</span>
               <span className="role-item-name">{item.role}</span>
             </div>
-            <p className="role-item-desc">{item.description}</p>
+            <Text className="role-item-desc">{item.description}</Text>
           </div>
         ))}
       </div>

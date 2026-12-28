@@ -9,6 +9,7 @@ import Link from "next/link";
 import { Layers } from "lucide-react";
 import { ROUTES, EXTERNAL_ROUTES } from "@/lib/constants/routes";
 import { UI_COPY } from "@/lib/ui-copy";
+import { Text, UIHeading } from "@devlab-portal/ui";
 
 export const PublicFooter: React.FC = () => {
   const copy = UI_COPY.MARKETING.FOOTER;
@@ -22,11 +23,13 @@ export const PublicFooter: React.FC = () => {
               <Layers size={18} />
               <span>DevLab Portal</span>
             </div>
-            <p className="portal-mkt-footer-desc">{copy.DESC}</p>
+            <Text className="portal-mkt-footer-desc">{copy.DESC}</Text>
           </div>
 
           <div>
-            <h4 className="portal-mkt-footer-heading">{copy.COL_PRODUCT}</h4>
+            <UIHeading as="h4" className="portal-mkt-footer-heading">
+              {copy.COL_PRODUCT}
+            </UIHeading>
             <ul className="portal-mkt-footer-list">
               <li>
                 <a
@@ -82,7 +85,9 @@ export const PublicFooter: React.FC = () => {
           </div>
 
           <div>
-            <h4 className="portal-mkt-footer-heading">{copy.COL_PLATFORM}</h4>
+            <UIHeading as="h4" className="portal-mkt-footer-heading">
+              {copy.COL_PLATFORM}
+            </UIHeading>
             <ul className="portal-mkt-footer-list">
               <li>
                 <Link href={ROUTES.MARKETING_ECOSYSTEM} className="portal-mkt-footer-link">
@@ -108,7 +113,9 @@ export const PublicFooter: React.FC = () => {
           </div>
 
           <div>
-            <h4 className="portal-mkt-footer-heading">{copy.COL_LEGAL}</h4>
+            <UIHeading as="h4" className="portal-mkt-footer-heading">
+              {copy.COL_LEGAL}
+            </UIHeading>
             <ul className="portal-mkt-footer-list">
               <li>
                 <Link href={ROUTES.PRIVACY_POLICY} className="portal-mkt-footer-link">

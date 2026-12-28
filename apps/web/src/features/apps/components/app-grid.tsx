@@ -9,7 +9,7 @@
 
 import React, { useState } from "react";
 import { Plus } from "lucide-react";
-import { Button, SearchInput } from "@devlab-portal/ui";
+import { Button, SearchInput, Text } from "@devlab-portal/ui";
 import { AppCard } from "./app-card";
 import { RecentActivity } from "./recent-activity";
 import { PortalInfoDialog } from "@/components/layout/portal-info-dialog";
@@ -114,7 +114,9 @@ export const AppGrid: React.FC<AppGridProps> = ({
         ))}
       </div>
 
-      {filteredApps.length === 0 && <p className="empty-state">{UI_COPY.APPS.CARD.EMPTY_SEARCH}</p>}
+      {filteredApps.length === 0 && (
+        <Text className="empty-state">{UI_COPY.APPS.CARD.EMPTY_SEARCH}</Text>
+      )}
 
       {/* Live Recent Activity Feed */}
       <RecentActivity auditLogs={auditLogs} apps={apps} onNavigateTab={onNavigateTab} />

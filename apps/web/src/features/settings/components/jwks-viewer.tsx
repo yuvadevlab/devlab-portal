@@ -9,7 +9,7 @@
 
 import React from "react";
 import { LockKeyhole, Radio, ShieldCheck, Globe } from "lucide-react";
-import { CopyButton, Heading } from "@devlab-portal/ui";
+import { CopyButton, Heading, Text, UIHeading } from "@devlab-portal/ui";
 import { PortalInfoDialog } from "@/components/layout/portal-info-dialog";
 import { UI_COPY } from "@/lib/ui-copy";
 import { API_ROUTES } from "@/lib/constants/routes";
@@ -88,16 +88,18 @@ export const JwksViewer: React.FC<JwksViewerProps> = ({ jwks, oidc, telemetry })
               </div>
               <PortalInfoDialog content={UI_COPY.INFO.SETTINGS_KEYS} />
             </div>
-            <h2>{UI_COPY.SETTINGS.KEYS.TITLE}</h2>
-            <p>{UI_COPY.SETTINGS.KEYS.DESCRIPTION}</p>
+            <UIHeading as="h2">{UI_COPY.SETTINGS.KEYS.TITLE}</UIHeading>
+            <Text>{UI_COPY.SETTINGS.KEYS.DESCRIPTION}</Text>
 
             <div className="settings-field-group">
               <div className="settings-field-label">{UI_COPY.SETTINGS.KEYS.JWKS_LABEL}</div>
               <div className="secret-box secret-box-spread">
-                <code className="secret-box-code">{endpoint}</code>
+                <Text as="code" className="secret-box-code">
+                  {endpoint}
+                </Text>
                 <CopyButton textToCopy={endpoint} />
               </div>
-              <p className="settings-field-note">{UI_COPY.SETTINGS.KEYS.JWKS_NOTE}</p>
+              <Text className="settings-field-note">{UI_COPY.SETTINGS.KEYS.JWKS_NOTE}</Text>
             </div>
 
             <div className="settings-field-group">
@@ -110,7 +112,7 @@ export const JwksViewer: React.FC<JwksViewerProps> = ({ jwks, oidc, telemetry })
           </section>
 
           <section className="settings-section">
-            <h2>{UI_COPY.SETTINGS.IDENTITY.TITLE}</h2>
+            <UIHeading as="h2">{UI_COPY.SETTINGS.IDENTITY.TITLE}</UIHeading>
             <div className="settings-key-value-list">
               {identityConfig.map(([key, value]) => (
                 <div className="settings-key-value-row" key={key}>
@@ -132,8 +134,8 @@ export const JwksViewer: React.FC<JwksViewerProps> = ({ jwks, oidc, telemetry })
               </div>
               <PortalInfoDialog content={UI_COPY.INFO.SETTINGS_TELEMETRY} />
             </div>
-            <h2>{UI_COPY.SETTINGS.TELEMETRY.TITLE}</h2>
-            <p>{UI_COPY.SETTINGS.TELEMETRY.DESCRIPTION}</p>
+            <UIHeading as="h2">{UI_COPY.SETTINGS.TELEMETRY.TITLE}</UIHeading>
+            <Text>{UI_COPY.SETTINGS.TELEMETRY.DESCRIPTION}</Text>
 
             <div className="latency-value">
               {latencyVal}
@@ -165,14 +167,16 @@ export const JwksViewer: React.FC<JwksViewerProps> = ({ jwks, oidc, telemetry })
           </section>
 
           <section className="settings-section">
-            <h2 className="settings-subheading">
+            <UIHeading as="h2" className="settings-subheading">
               <Globe className="globe-icon" />
               {UI_COPY.SETTINGS.CONNECTION.TITLE}
-            </h2>
+            </UIHeading>
             <div className="settings-key-value-list">
               <div className="settings-key-value-row">
                 <span className="settings-key">{UI_COPY.SETTINGS.CONNECTION.PORT}</span>
-                <code className="settings-val">{apiPortVal}</code>
+                <Text as="code" className="settings-val">
+                  {apiPortVal}
+                </Text>
               </div>
               <div className="settings-key-value-row">
                 <span className="settings-key">{UI_COPY.SETTINGS.CONNECTION.TRANSPORT}</span>

@@ -8,7 +8,7 @@
  */
 
 import React from "react";
-import { Input, Label } from "@devlab-portal/ui";
+import { Input, Label, Text } from "@devlab-portal/ui";
 import { UI_COPY } from "@/lib/ui-copy";
 import type { RegisterWizardFormState } from "@/features/apps/types";
 
@@ -59,7 +59,7 @@ export const WizardStepBranding: React.FC<WizardStepBrandingProps> = ({ form, on
           placeholder={UI_COPY.APPS.WIZARD.FIELDS.MAINTENANCE_NOTE_PLACEHOLDER}
           className="form-field-input"
         />
-        <p className="form-field-hint">{UI_COPY.APPS.WIZARD.FIELDS.MAINTENANCE_NOTE_HINT}</p>
+        <Text className="form-field-hint">{UI_COPY.APPS.WIZARD.FIELDS.MAINTENANCE_NOTE_HINT}</Text>
       </div>
     </div>
   );

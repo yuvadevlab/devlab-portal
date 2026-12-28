@@ -7,7 +7,7 @@
  */
 
 import React, { useMemo } from "react";
-import { Label, MultiSelect, type MultiSelectOption } from "@devlab-portal/ui";
+import { Label, MultiSelect, Text, type MultiSelectOption } from "@devlab-portal/ui";
 import { UI_COPY } from "@/lib/ui-copy";
 import { useAppsQuery } from "@/features/apps/api";
 import type { RegisteredApp } from "@/features/apps/types";
@@ -62,7 +62,7 @@ export const AppDependencySelector: React.FC<AppDependencySelectorProps> = ({
         onChange={onChange}
         placeholder={UI_COPY.APPS.DEPENDENCY_SELECTOR.SELECT_PLACEHOLDER}
       />
-      <p className="form-field-hint">{UI_COPY.APPS.DEPENDENCY_SELECTOR.HINT}</p>
+      <Text className="form-field-hint">{UI_COPY.APPS.DEPENDENCY_SELECTOR.HINT}</Text>
     </div>
   );
 };

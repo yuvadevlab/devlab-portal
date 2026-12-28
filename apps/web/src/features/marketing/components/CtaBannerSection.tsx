@@ -7,7 +7,7 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { Button } from "@devlab-portal/ui";
+import { Button, Text, UIHeading } from "@devlab-portal/ui";
 import { ROUTES } from "@/lib/constants/routes";
 import { UI_COPY } from "@/lib/ui-copy";
 
@@ -17,12 +17,12 @@ export const CtaBannerSection: React.FC = () => {
   return (
     <section className="portal-mkt-container">
       <div className="portal-mkt-cta-card">
-        <h2 className="portal-mkt-section-title" style={{ marginTop: 0 }}>
+        <UIHeading as="h2" className="portal-mkt-section-title" style={{ marginTop: 0 }}>
           {ctaCopy.TITLE}
-        </h2>
-        <p className="portal-mkt-section-sub" style={{ marginBottom: "2rem" }}>
+        </UIHeading>
+        <Text className="portal-mkt-section-sub" style={{ marginBottom: "2rem" }}>
           {ctaCopy.SUBTITLE}
-        </p>
+        </Text>
 
         <div className="portal-mkt-hero-actions" style={{ marginBottom: 0 }}>
           <Link href={ROUTES.LOGIN}>

@@ -8,7 +8,7 @@
 
 import React, { useState } from "react";
 import { Info } from "lucide-react";
-import { Button, Dialog, DialogBody, DialogContent, DialogFooter } from "@devlab-portal/ui";
+import { Button, Dialog, DialogBody, DialogContent, DialogFooter, Text } from "@devlab-portal/ui";
 import { PortalDialogHeader } from "./portal-dialog-header";
 import { UI_COPY } from "@/lib/ui-copy";
 import type { PortalInfoContent } from "@/lib/ui-copy/info";
@@ -47,7 +47,7 @@ export function PortalInfoDialog({ content }: PortalInfoDialogProps): React.JSX.
               {content.items.map((item) => (
                 <div key={item.heading} className="portal-info-item">
                   <div className="portal-info-item-title">{item.heading}</div>
-                  <p className="portal-info-item-desc">{item.detail}</p>
+                  <Text className="portal-info-item-desc">{item.detail}</Text>
                 </div>
               ))}
             </div>

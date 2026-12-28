@@ -11,11 +11,12 @@ import React, { useState } from "react";
 import { Users, UserPlus, CheckCircle2, Copy, Check } from "lucide-react";
 import {
   Button,
-  Input,
   Dialog,
   DialogBody,
   DialogContent,
   DialogFooter,
+  Input,
+  Text,
   toast,
 } from "@devlab-portal/ui";
 import { PortalDialogHeader } from "@/components/layout/portal-dialog-header";
@@ -149,7 +150,7 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({
           {/* Dev-mode quick onboarding link */}
           {createdInviteUrl && (
             <div className="invite-dev-box">
-              <p className="invite-dev-hint">{UI_COPY.TEAM.MODAL.DEV_LINK_HINT}</p>
+              <Text className="invite-dev-hint">{UI_COPY.TEAM.MODAL.DEV_LINK_HINT}</Text>
               <div className="invite-dev-input-row">
                 <Input readOnly value={createdInviteUrl} className="invite-dev-input" />
                 <Button

@@ -7,7 +7,7 @@
  */
 
 import React, { useEffect, useState, useMemo } from "react";
-import { Input, Label, Button, cn } from "@devlab-portal/ui";
+import { Button, Input, Label, Text, cn } from "@devlab-portal/ui";
 import { FolderCheck, FolderX } from "lucide-react";
 import { UI_COPY } from "@/lib/ui-copy";
 import { STACK_PRESETS, type StackPreset } from "../../constants/stack-presets";
@@ -133,7 +133,7 @@ export const SettingsRuntimeSection: React.FC<SettingsRuntimeSectionProps> = ({
           placeholder={UI_COPY.APPS.DRAWER.WORKING_DIR_PLACEHOLDER}
           className="form-field-input-mono"
         />
-        <p className="form-field-hint">{UI_COPY.APPS.DRAWER.WORKING_DIR_HINT}</p>
+        <Text className="form-field-hint">{UI_COPY.APPS.DRAWER.WORKING_DIR_HINT}</Text>
       </div>
 
       {/* Dev & Start commands */}

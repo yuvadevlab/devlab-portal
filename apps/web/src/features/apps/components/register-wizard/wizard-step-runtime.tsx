@@ -7,7 +7,7 @@
  */
 
 import React, { useState, useEffect, useMemo } from "react";
-import { Input, Label, Button, cn } from "@devlab-portal/ui";
+import { Button, Input, Label, Text, cn } from "@devlab-portal/ui";
 import { FolderCheck, FolderX } from "lucide-react";
 import { UI_COPY } from "@/lib/ui-copy";
 import { STACK_PRESETS, type StackPreset } from "../../constants/stack-presets";
@@ -115,9 +115,9 @@ export const WizardStepRuntime: React.FC<WizardStepRuntimeProps> = ({ form, onCh
           placeholder={UI_COPY.APPS.WIZARD.FIELDS.WORKING_DIR_PLACEHOLDER}
           className="form-field-input-mono"
         />
-        <p className="form-field-hint">
+        <Text className="form-field-hint">
           Absolute path or home relative path (~/...) to repository root on the host machine.
-        </p>
+        </Text>
       </div>
 
       {/* Dev & Start Commands */}

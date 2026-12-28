@@ -7,7 +7,7 @@
  */
 
 import React from "react";
-import { Checkbox, Label } from "@devlab-portal/ui";
+import { Checkbox, Label, Text } from "@devlab-portal/ui";
 import { AppAccessScope } from "@/lib/constants/enums";
 import type { RegisteredApp } from "@/lib/api-client";
 import { UI_COPY } from "@/lib/ui-copy";
@@ -50,7 +50,7 @@ export function AppAccessChecklist({
   return (
     <div className="form-field-group">
       <Label className="form-field-label">{UI_COPY.TEAM.MODAL.APPLICATIONS_LABEL}</Label>
-      <p className="form-field-hint">{UI_COPY.TEAM.MODAL.APPLICATIONS_DESCRIPTION}</p>
+      <Text className="form-field-hint">{UI_COPY.TEAM.MODAL.APPLICATIONS_DESCRIPTION}</Text>
       <div className="invite-apps-grid">
         {allowWildcard && (
           <label className="invite-app-item">
@@ -63,7 +63,7 @@ export function AppAccessChecklist({
         )}
 
         {apps.length === 0 ? (
-          <p className="invite-apps-empty">{UI_COPY.TEAM.MODAL.NO_APPLICATIONS}</p>
+          <Text className="invite-apps-empty">{UI_COPY.TEAM.MODAL.NO_APPLICATIONS}</Text>
         ) : (
           apps.map((app) => (
             <label key={app.id || app.appId} className="invite-app-item">

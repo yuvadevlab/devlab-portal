@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Sparkles, ShieldCheck } from "lucide-react";
 import { buildCanonicalUrl, PORTAL_METADATA } from "@/lib/constants/seo.constants";
+import { Text, UIHeading } from "@devlab-portal/ui";
 
 /**
  * @file apps/web/src/app/(marketing)/privacy-policy/page.tsx
@@ -34,51 +35,65 @@ export default function PrivacyPolicyPage(): React.JSX.Element {
             <Sparkles size={14} />
             <span>Privacy & Trust</span>
           </div>
-          <h1 className="portal-mkt-section-title">Privacy Policy</h1>
-          <p className="portal-mkt-section-sub">
+          <UIHeading as="h1" className="portal-mkt-section-title">
+            Privacy Policy
+          </UIHeading>
+          <Text className="portal-mkt-section-sub">
             Last Updated: November 2026. Zero tracking, zero data monetization, and cryptographic
             sovereignty.
-          </p>
+          </Text>
         </div>
 
         <div className="portal-mkt-card" style={{ maxWidth: 840, margin: "0 auto", gap: "1.5rem" }}>
           <div className="flex items-center gap-3">
             <ShieldCheck size={20} />
-            <h2 className="portal-mkt-card-title" style={{ margin: 0 }}>
+            <UIHeading as="h2" className="portal-mkt-card-title" style={{ margin: 0 }}>
               1. Fundamental Privacy Philosophy
-            </h2>
+            </UIHeading>
           </div>
-          <p className="portal-mkt-card-desc">
+          <Text className="portal-mkt-card-desc">
             DevLab Portal operates under a strict zero-monetization policy regarding user
             credentials, identity data, and telemetry. We never sell, rent, or trade personal data
             or identity profiles to advertisers, data brokers, or third parties.
-          </p>
+          </Text>
 
-          <h3 className="portal-mkt-card-title" style={{ fontSize: "1.125rem", margin: 0 }}>
+          <UIHeading
+            as="h3"
+            className="portal-mkt-card-title"
+            style={{ fontSize: "1.125rem", margin: 0 }}
+          >
             2. Authentication & Identity Data
-          </h3>
-          <p className="portal-mkt-card-desc">
+          </UIHeading>
+          <Text className="portal-mkt-card-desc">
             When you register or sign in to DevLab Portal, we store your account email address,
             cryptographically hashed passwords (Argon2id), and assigned organization role. Session
             tokens are issued using RS256 private keys and stored in secure HTTP-only cookies.
-          </p>
+          </Text>
 
-          <h3 className="portal-mkt-card-title" style={{ fontSize: "1.125rem", margin: 0 }}>
+          <UIHeading
+            as="h3"
+            className="portal-mkt-card-title"
+            style={{ fontSize: "1.125rem", margin: 0 }}
+          >
             3. Redis Revocation & Security Audit Logs
-          </h3>
-          <p className="portal-mkt-card-desc">
+          </UIHeading>
+          <Text className="portal-mkt-card-desc">
             To prevent unauthorized access and support compliance requirements, system events (such
             as API key creation, permission grants, and key revocation) are immutably logged with
             actor attribution and timestamp.
-          </p>
+          </Text>
 
-          <h3 className="portal-mkt-card-title" style={{ fontSize: "1.125rem", margin: 0 }}>
+          <UIHeading
+            as="h3"
+            className="portal-mkt-card-title"
+            style={{ fontSize: "1.125rem", margin: 0 }}
+          >
             4. Inquiries & Data Rights
-          </h3>
-          <p className="portal-mkt-card-desc">
+          </UIHeading>
+          <Text className="portal-mkt-card-desc">
             For questions or requests concerning your account data or privacy rights, please reach
             out to our engineering security team at yuva.devlab@gmail.com.
-          </p>
+          </Text>
         </div>
       </div>
     </div>

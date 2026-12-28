@@ -7,6 +7,7 @@
 import React from "react";
 import { KeyRound, Zap, ShieldCheck, Sparkles } from "lucide-react";
 import { UI_COPY } from "@/lib/ui-copy";
+import { Text, UIHeading } from "@devlab-portal/ui";
 
 export const ArchitectureSection: React.FC = () => {
   const secCopy = UI_COPY.MARKETING.SECURITY;
@@ -19,8 +20,10 @@ export const ArchitectureSection: React.FC = () => {
             <Sparkles size={14} />
             <span>{secCopy.SECTION_BADGE}</span>
           </div>
-          <h2 className="portal-mkt-section-title">{secCopy.SECTION_TITLE}</h2>
-          <p className="portal-mkt-section-sub">{secCopy.SECTION_SUB}</p>
+          <UIHeading as="h2" className="portal-mkt-section-title">
+            {secCopy.SECTION_TITLE}
+          </UIHeading>
+          <Text className="portal-mkt-section-sub">{secCopy.SECTION_SUB}</Text>
         </div>
 
         <div className="portal-mkt-grid-3">
@@ -30,8 +33,10 @@ export const ArchitectureSection: React.FC = () => {
                 <KeyRound size={20} />
               </div>
             </div>
-            <h3 className="portal-mkt-card-title">{secCopy.CARD_1_TITLE}</h3>
-            <p className="portal-mkt-card-desc">{secCopy.CARD_1_DESC}</p>
+            <UIHeading as="h3" className="portal-mkt-card-title">
+              {secCopy.CARD_1_TITLE}
+            </UIHeading>
+            <Text className="portal-mkt-card-desc">{secCopy.CARD_1_DESC}</Text>
           </div>
 
           <div className="portal-mkt-card">
@@ -40,8 +45,10 @@ export const ArchitectureSection: React.FC = () => {
                 <Zap size={20} />
               </div>
             </div>
-            <h3 className="portal-mkt-card-title">{secCopy.CARD_2_TITLE}</h3>
-            <p className="portal-mkt-card-desc">{secCopy.CARD_2_DESC}</p>
+            <UIHeading as="h3" className="portal-mkt-card-title">
+              {secCopy.CARD_2_TITLE}
+            </UIHeading>
+            <Text className="portal-mkt-card-desc">{secCopy.CARD_2_DESC}</Text>
           </div>
 
           <div className="portal-mkt-card">
@@ -50,8 +57,10 @@ export const ArchitectureSection: React.FC = () => {
                 <ShieldCheck size={20} />
               </div>
             </div>
-            <h3 className="portal-mkt-card-title">{secCopy.CARD_3_TITLE}</h3>
-            <p className="portal-mkt-card-desc">{secCopy.CARD_3_DESC}</p>
+            <UIHeading as="h3" className="portal-mkt-card-title">
+              {secCopy.CARD_3_TITLE}
+            </UIHeading>
+            <Text className="portal-mkt-card-desc">{secCopy.CARD_3_DESC}</Text>
           </div>
         </div>
       </div>

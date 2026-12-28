@@ -9,7 +9,7 @@
 
 import React from "react";
 import { CheckCircle2 } from "lucide-react";
-import { SecretRevealCard, CopyButton, Label } from "@devlab-portal/ui";
+import { CopyButton, Label, SecretRevealCard, Text } from "@devlab-portal/ui";
 import { UI_COPY } from "@/lib/ui-copy";
 
 interface WizardStepCredentialsProps {
@@ -27,8 +27,10 @@ export const WizardStepCredentials: React.FC<WizardStepCredentialsProps> = ({
       <div className="credentials-success-banner">
         <CheckCircle2 className="banner-icon-success" />
         <div>
-          <p className="banner-title">{UI_COPY.APPS.WIZARD.CREDENTIALS.SUCCESS_TITLE}</p>
-          <p className="banner-subtitle">{UI_COPY.APPS.WIZARD.CREDENTIALS.SUCCESS_SUBTITLE}</p>
+          <Text className="banner-title">{UI_COPY.APPS.WIZARD.CREDENTIALS.SUCCESS_TITLE}</Text>
+          <Text className="banner-subtitle">
+            {UI_COPY.APPS.WIZARD.CREDENTIALS.SUCCESS_SUBTITLE}
+          </Text>
         </div>
       </div>
 
