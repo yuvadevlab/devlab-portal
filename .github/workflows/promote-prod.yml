@@ -1,4 +1,4 @@
-name: 🚀 Promote Portal API to Production
+name: 🚀 Promote Portal API → Prod
 run-name: "🚀 Promote Portal API → Prod (${{ inputs.image_tag }})"
 
 on:

@@ -1,4 +1,4 @@
-name: ▲ Deploy Portal Web to Vercel
+name: ▲ Deploy Portal Web
 run-name: "▲ Deploy Portal Web [Staging] — ${{ github.sha }}"
 
 on:
