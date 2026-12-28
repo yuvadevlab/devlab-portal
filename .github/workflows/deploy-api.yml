@@ -1,4 +1,4 @@
-name: 🚢 Deploy Portal API to Google Cloud Run
+name: 🚢 Deploy Portal API
 run-name: "🚢 Deploy Portal API [Staging] — ${{ github.sha }}"
 
 on:
