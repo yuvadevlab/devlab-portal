@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { KeyRound, Zap, ShieldCheck } from "lucide-react";
 import { buildCanonicalUrl, PORTAL_METADATA } from "@/lib/constants/seo.constants";
 import { ArchitectureSection, WorkflowSection, CtaBannerSection } from "@/features/marketing";
+import { Text, UIHeading } from "@devlab-portal/ui";
 
 /**
  * @file apps/web/src/app/(marketing)/architecture/page.tsx
@@ -35,11 +36,13 @@ export default function ArchitecturePage(): React.JSX.Element {
       <section className="portal-mkt-section portal-mkt-section--bordered">
         <div className="portal-mkt-container">
           <div className="portal-mkt-section-header">
-            <h2 className="portal-mkt-section-title">Cryptographic Protocol Specifications</h2>
-            <p className="portal-mkt-section-sub">
+            <UIHeading as="h2" className="portal-mkt-section-title">
+              Cryptographic Protocol Specifications
+            </UIHeading>
+            <Text className="portal-mkt-section-sub">
               Deterministic standards guaranteeing zero-trust validation across micro-frontends
               without shared secrets.
-            </p>
+            </Text>
           </div>
 
           <div className="portal-mkt-grid-3">
@@ -49,11 +52,13 @@ export default function ArchitecturePage(): React.JSX.Element {
                   <KeyRound size={20} />
                 </div>
               </div>
-              <h3 className="portal-mkt-card-title">OIDC & JWKS Authority</h3>
-              <p className="portal-mkt-card-desc">
+              <UIHeading as="h3" className="portal-mkt-card-title">
+                OIDC & JWKS Authority
+              </UIHeading>
+              <Text className="portal-mkt-card-desc">
                 Public JSON Web Key Sets are exposed at /.well-known/jwks.json with 24-hour cache
                 headers and automatic KID rotation.
-              </p>
+              </Text>
             </div>
 
             <div className="portal-mkt-card">
@@ -62,11 +67,13 @@ export default function ArchitecturePage(): React.JSX.Element {
                   <Zap size={20} />
                 </div>
               </div>
-              <h3 className="portal-mkt-card-title">Sub-Millisecond Revocation</h3>
-              <p className="portal-mkt-card-desc">
+              <UIHeading as="h3" className="portal-mkt-card-title">
+                Sub-Millisecond Revocation
+              </UIHeading>
+              <Text className="portal-mkt-card-desc">
                 When an operator flags a compromise or triggers a kill-switch, a broadcast across
                 Redis PUB/SUB instantly purges the token across all edge clusters.
-              </p>
+              </Text>
             </div>
 
             <div className="portal-mkt-card">
@@ -75,11 +82,13 @@ export default function ArchitecturePage(): React.JSX.Element {
                   <ShieldCheck size={20} />
                 </div>
               </div>
-              <h3 className="portal-mkt-card-title">Multi-Tenant RBAC</h3>
-              <p className="portal-mkt-card-desc">
+              <UIHeading as="h3" className="portal-mkt-card-title">
+                Multi-Tenant RBAC
+              </UIHeading>
+              <Text className="portal-mkt-card-desc">
                 Tenant separation is strictly enforced at database and middleware levels, preventing
                 privilege escalation between workspace boundaries.
-              </p>
+              </Text>
             </div>
           </div>
         </div>

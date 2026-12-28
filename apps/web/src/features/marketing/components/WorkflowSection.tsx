@@ -7,6 +7,7 @@
 import React from "react";
 import { Sparkles } from "lucide-react";
 import { UI_COPY } from "@/lib/ui-copy";
+import { Text, UIHeading } from "@devlab-portal/ui";
 
 export const WorkflowSection: React.FC = () => {
   const archCopy = UI_COPY.MARKETING.ARCHITECTURE;
@@ -19,27 +20,35 @@ export const WorkflowSection: React.FC = () => {
             <Sparkles size={14} />
             <span>{archCopy.SECTION_BADGE}</span>
           </div>
-          <h2 className="portal-mkt-section-title">{archCopy.SECTION_TITLE}</h2>
-          <p className="portal-mkt-section-sub">{archCopy.SECTION_SUB}</p>
+          <UIHeading as="h2" className="portal-mkt-section-title">
+            {archCopy.SECTION_TITLE}
+          </UIHeading>
+          <Text className="portal-mkt-section-sub">{archCopy.SECTION_SUB}</Text>
         </div>
 
         <ol className="portal-mkt-steps-grid">
           <li className="portal-mkt-step-card">
             <span className="portal-mkt-step-num">{archCopy.STEP_1_NUM}</span>
-            <h3 className="portal-mkt-card-title">{archCopy.STEP_1_TITLE}</h3>
-            <p className="portal-mkt-card-desc">{archCopy.STEP_1_DESC}</p>
+            <UIHeading as="h3" className="portal-mkt-card-title">
+              {archCopy.STEP_1_TITLE}
+            </UIHeading>
+            <Text className="portal-mkt-card-desc">{archCopy.STEP_1_DESC}</Text>
           </li>
 
           <li className="portal-mkt-step-card">
             <span className="portal-mkt-step-num">{archCopy.STEP_2_NUM}</span>
-            <h3 className="portal-mkt-card-title">{archCopy.STEP_2_TITLE}</h3>
-            <p className="portal-mkt-card-desc">{archCopy.STEP_2_DESC}</p>
+            <UIHeading as="h3" className="portal-mkt-card-title">
+              {archCopy.STEP_2_TITLE}
+            </UIHeading>
+            <Text className="portal-mkt-card-desc">{archCopy.STEP_2_DESC}</Text>
           </li>
 
           <li className="portal-mkt-step-card">
             <span className="portal-mkt-step-num">{archCopy.STEP_3_NUM}</span>
-            <h3 className="portal-mkt-card-title">{archCopy.STEP_3_TITLE}</h3>
-            <p className="portal-mkt-card-desc">{archCopy.STEP_3_DESC}</p>
+            <UIHeading as="h3" className="portal-mkt-card-title">
+              {archCopy.STEP_3_TITLE}
+            </UIHeading>
+            <Text className="portal-mkt-card-desc">{archCopy.STEP_3_DESC}</Text>
           </li>
         </ol>
       </div>

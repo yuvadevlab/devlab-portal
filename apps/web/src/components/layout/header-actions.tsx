@@ -9,7 +9,7 @@
 
 import React, { useState } from "react";
 import { Search, Bell, Sun, Moon, Grid2X2, ChevronDown } from "lucide-react";
-import { Button } from "@devlab-portal/ui";
+import { Button, Text, UIHeading } from "@devlab-portal/ui";
 import { AppAvatar } from "./app-avatar";
 import { TabKey } from "@/lib/constants/enums";
 import { UI_COPY } from "@/lib/ui-copy";
@@ -75,7 +75,9 @@ export const HeaderActions: React.FC<HeaderActionsProps> = ({
         {activeMenu === "apps" && (
           <div className="pop-menu ecosystem-popmenu">
             <div className="ecosystem-popmenu-header">
-              <p className="ecosystem-header-title">{UI_COPY.COMMON.HEADER.ECOSYSTEM_HEADER}</p>
+              <Text className="ecosystem-header-title">
+                {UI_COPY.COMMON.HEADER.ECOSYSTEM_HEADER}
+              </Text>
               <span className="ecosystem-count-badge">{registeredApps.length}</span>
             </div>
             <div className="ecosystem-grid">
@@ -124,14 +126,14 @@ export const HeaderActions: React.FC<HeaderActionsProps> = ({
         </Button>
         {activeMenu === "notifications" && (
           <div className="pop-menu">
-            <h3 className="notifications-header">
+            <UIHeading as="h3" className="notifications-header">
               {UI_COPY.COMMON.HEADER.NOTIFICATIONS} <span className="tag">{auditLogs.length}</span>
-            </h3>
+            </UIHeading>
             <div className="notifications-list">
               {auditLogs.slice(0, 3).map((item) => (
                 <div key={item.id} className="notification-item">
-                  <p className="notification-title">{item.targetId}</p>
-                  <p className="notification-subtitle">{item.action}</p>
+                  <Text className="notification-title">{item.targetId}</Text>
+                  <Text className="notification-subtitle">{item.action}</Text>
                 </div>
               ))}
             </div>

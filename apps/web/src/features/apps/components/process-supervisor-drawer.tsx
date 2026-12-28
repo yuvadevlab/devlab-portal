@@ -12,10 +12,11 @@ import {
   Button,
   Sheet,
   SheetContent,
-  SheetHeader,
-  SheetTitle,
   SheetDescription,
   SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  Text,
 } from "@devlab-portal/ui";
 import {
   useSupervisorStatusQuery,
@@ -177,7 +178,7 @@ export const ProcessSupervisorDrawer: React.FC<ProcessSupervisorDrawerProps> = (
             <div className="supervisor-action-error" role="alert">
               <AlertCircle className="supervisor-action-icon" />
               <span>
-                <strong>{UI_COPY.APPS.SUPERVISOR.DEACTIVATED_TITLE}</strong>{" "}
+                <Text as="strong">{UI_COPY.APPS.SUPERVISOR.DEACTIVATED_TITLE}</Text>{" "}
                 {UI_COPY.APPS.SUPERVISOR.DEACTIVATED_BANNER}
               </span>
             </div>

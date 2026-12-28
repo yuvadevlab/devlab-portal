@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { ECOSYSTEM_FLEET, type EcosystemApp } from "../data/ecosystem-fleet";
 import { UI_COPY } from "@/lib/ui-copy";
+import { Text, UIHeading } from "@devlab-portal/ui";
 
 const ICON_MAP: Record<string, LucideIcon> = {
   TrendingUp,
@@ -41,8 +42,10 @@ export const EcosystemFleetSection: React.FC = () => {
             <Sparkles size={14} />
             <span>{fleetCopy.SECTION_BADGE}</span>
           </div>
-          <h2 className="portal-mkt-section-title">{fleetCopy.SECTION_TITLE}</h2>
-          <p className="portal-mkt-section-sub">{fleetCopy.SECTION_SUB}</p>
+          <UIHeading as="h2" className="portal-mkt-section-title">
+            {fleetCopy.SECTION_TITLE}
+          </UIHeading>
+          <Text className="portal-mkt-section-sub">{fleetCopy.SECTION_SUB}</Text>
         </div>
 
         <div className="portal-mkt-grid-3">
@@ -63,8 +66,10 @@ export const EcosystemFleetSection: React.FC = () => {
                   <span className="portal-mkt-brand-badge">{app.badge}</span>
                 </div>
 
-                <h3 className="portal-mkt-card-title">{app.name}</h3>
-                <p className="portal-mkt-card-desc">{app.description}</p>
+                <UIHeading as="h3" className="portal-mkt-card-title">
+                  {app.name}
+                </UIHeading>
+                <Text className="portal-mkt-card-desc">{app.description}</Text>
 
                 <div className="portal-mkt-card-tags">
                   {app.features.map((feature) => (

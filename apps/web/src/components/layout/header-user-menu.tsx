@@ -8,7 +8,7 @@
 
 import React from "react";
 import { ChevronDown, Settings2, LogOut } from "lucide-react";
-import { Button } from "@devlab-portal/ui";
+import { Button, Text } from "@devlab-portal/ui";
 import { UI_COPY } from "@/lib/ui-copy";
 import { AUTH_COPY } from "@/lib/ui-copy/auth";
 import { setPendingAuthToast, AuthToastType } from "@/features/auth";
@@ -68,8 +68,10 @@ export const HeaderUserMenu: React.FC<HeaderUserMenuProps> = ({
       {isOpen && (
         <div className="pop-menu">
           <div className="user-menu-header">
-            <strong className="user-menu-name">{userName}</strong>
-            {userEmail && <p className="user-menu-email">{userEmail}</p>}
+            <Text as="strong" className="user-menu-name">
+              {userName}
+            </Text>
+            {userEmail && <Text className="user-menu-email">{userEmail}</Text>}
             <span className="tag tag-role">{userRole}</span>
           </div>
 

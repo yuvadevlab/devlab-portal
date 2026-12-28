@@ -18,7 +18,7 @@ import {
   Server,
   Terminal,
 } from "lucide-react";
-import { Button } from "@devlab-portal/ui";
+import { Button, Text, UIHeading } from "@devlab-portal/ui";
 import { AppAvatar } from "@/components/layout/app-avatar";
 import { UI_COPY } from "@/lib/ui-copy";
 import { AppStatus } from "@/lib/constants/enums";
@@ -125,15 +125,15 @@ export const AppCard: React.FC<AppCardProps> = ({
       </div>
 
       {/* App Name & Environment Tag */}
-      <h2>
+      <UIHeading as="h2">
         {app.name}
         <span className="env-badge">
           {app.environment === "local_dev" ? UI_COPY.APPS.TOOLBAR.LOCAL_DEV : app.environment}
         </span>
-      </h2>
+      </UIHeading>
 
       {/* Description */}
-      <p className="app-description">{app.description || UI_COPY.APPS.CARD.NO_DESC}</p>
+      <Text className="app-description">{app.description || UI_COPY.APPS.CARD.NO_DESC}</Text>
 
       {/* Origin URL (Frontend) */}
       <div className="endpoint">

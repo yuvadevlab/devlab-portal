@@ -12,6 +12,7 @@ import { AuthCard } from "@yuva-devlab/auth-client";
 import { AUTH_COPY } from "@/lib/ui-copy/auth";
 import { AuthBrandTheme } from "../types";
 import { AuthBrandLogo } from "./auth-brand-logo";
+import { Text, UIHeading } from "@devlab-portal/ui";
 
 export interface SsoHandoffCardProps {
   /** Authenticated user display name */
@@ -52,8 +53,12 @@ export function SsoHandoffCard({
     >
       <div className="dl-auth-handoff-state">
         <div className="dl-auth-handoff-avatar">{initials}</div>
-        <h3 className="dl-auth-handoff-title">{AUTH_COPY.LOGIN.SSO_HANDOFF_TITLE(displayName)}</h3>
-        <p className="dl-auth-handoff-desc">{AUTH_COPY.LOGIN.SSO_HANDOFF_DESC(targetAppName)}</p>
+        <UIHeading as="h3" className="dl-auth-handoff-title">
+          {AUTH_COPY.LOGIN.SSO_HANDOFF_TITLE(displayName)}
+        </UIHeading>
+        <Text className="dl-auth-handoff-desc">
+          {AUTH_COPY.LOGIN.SSO_HANDOFF_DESC(targetAppName)}
+        </Text>
         <div className="dl-auth-handoff-bar">
           <div className="dl-auth-handoff-progress" />
         </div>

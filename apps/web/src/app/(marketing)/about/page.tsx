@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Sparkles, Compass, Shield, Code } from "lucide-react";
 import { buildCanonicalUrl, PORTAL_METADATA } from "@/lib/constants/seo.constants";
 import { CtaBannerSection } from "@/features/marketing";
+import { Text, UIHeading } from "@devlab-portal/ui";
 
 /**
  * @file apps/web/src/app/(marketing)/about/page.tsx
@@ -35,11 +36,13 @@ export default function AboutPage(): React.JSX.Element {
             <Sparkles size={14} />
             <span>Yuva DevLab</span>
           </div>
-          <h1 className="portal-mkt-section-title">Engineering the Autonomous AI Frontier</h1>
-          <p className="portal-mkt-section-sub">
+          <UIHeading as="h1" className="portal-mkt-section-title">
+            Engineering the Autonomous AI Frontier
+          </UIHeading>
+          <Text className="portal-mkt-section-sub">
             A cohesive suite of specialized micro-frontend platforms built on zero-trust identity,
             strict modularity, and sub-millisecond coordination.
-          </p>
+          </Text>
         </div>
       </section>
 
@@ -52,12 +55,14 @@ export default function AboutPage(): React.JSX.Element {
                   <Compass size={20} />
                 </div>
               </div>
-              <h3 className="portal-mkt-card-title">Autonomous Ecosystem</h3>
-              <p className="portal-mkt-card-desc">
+              <UIHeading as="h3" className="portal-mkt-card-title">
+                Autonomous Ecosystem
+              </UIHeading>
+              <Text className="portal-mkt-card-desc">
                 From autonomous financial planning in FinAI to agent swarm orchestration in
                 OrchestrAI, each service does one thing exceptionally well while sharing identity
                 and tokens.
-              </p>
+              </Text>
             </div>
 
             <div className="portal-mkt-card">
@@ -66,11 +71,13 @@ export default function AboutPage(): React.JSX.Element {
                   <Shield size={20} />
                 </div>
               </div>
-              <h3 className="portal-mkt-card-title">Zero-Trust by Design</h3>
-              <p className="portal-mkt-card-desc">
+              <UIHeading as="h3" className="portal-mkt-card-title">
+                Zero-Trust by Design
+              </UIHeading>
+              <Text className="portal-mkt-card-desc">
                 No shared database secrets. Every micro-frontend cryptographically validates
                 incoming bearer tokens against the Portal's public JWKS keyset.
-              </p>
+              </Text>
             </div>
 
             <div className="portal-mkt-card">
@@ -79,11 +86,13 @@ export default function AboutPage(): React.JSX.Element {
                   <Code size={20} />
                 </div>
               </div>
-              <h3 className="portal-mkt-card-title">Platform-Native Web Standards</h3>
-              <p className="portal-mkt-card-desc">
+              <UIHeading as="h3" className="portal-mkt-card-title">
+                Platform-Native Web Standards
+              </UIHeading>
+              <Text className="portal-mkt-card-desc">
                 Constructed with pure CSS cascade layers, semantic modular components, strict
                 line-count budgets, and accessible markup.
-              </p>
+              </Text>
             </div>
           </div>
         </div>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Sparkles, Code2, Terminal, Cpu } from "lucide-react";
 import { buildCanonicalUrl, PORTAL_METADATA } from "@/lib/constants/seo.constants";
 import { CtaBannerSection } from "@/features/marketing";
+import { Text, UIHeading } from "@devlab-portal/ui";
 
 /**
  * @file apps/web/src/app/(marketing)/developers/page.tsx
@@ -35,11 +36,13 @@ export default function DevelopersPage(): React.JSX.Element {
             <Sparkles size={14} />
             <span>Developer Ecosystem</span>
           </div>
-          <h1 className="portal-mkt-section-title">Developer Integration & SDK Architecture</h1>
-          <p className="portal-mkt-section-sub">
+          <UIHeading as="h1" className="portal-mkt-section-title">
+            Developer Integration & SDK Architecture
+          </UIHeading>
+          <Text className="portal-mkt-section-sub">
             Integrate downstream apps, AI agent swarms, and background workers with single sign-on
             and token validation.
-          </p>
+          </Text>
         </div>
       </section>
 
@@ -53,11 +56,13 @@ export default function DevelopersPage(): React.JSX.Element {
                 </div>
                 <span className="portal-mkt-brand-badge">NPM Package</span>
               </div>
-              <h3 className="portal-mkt-card-title">@yuva-devlab/auth-client</h3>
-              <p className="portal-mkt-card-desc">
+              <UIHeading as="h3" className="portal-mkt-card-title">
+                @yuva-devlab/auth-client
+              </UIHeading>
+              <Text className="portal-mkt-card-desc">
                 High-performance universal client library for Node.js, Next.js, and edge workers
                 with automatic token refresh.
-              </p>
+              </Text>
               <div className="portal-mkt-card-tags">
                 <span className="portal-mkt-card-tag">TypeScript</span>
                 <span className="portal-mkt-card-tag">Edge Compatible</span>
@@ -71,11 +76,13 @@ export default function DevelopersPage(): React.JSX.Element {
                 </div>
                 <span className="portal-mkt-brand-badge">Prefixed Keys</span>
               </div>
-              <h3 className="portal-mkt-card-title">Cryptographic API Keys</h3>
-              <p className="portal-mkt-card-desc">
+              <UIHeading as="h3" className="portal-mkt-card-title">
+                Cryptographic API Keys
+              </UIHeading>
+              <Text className="portal-mkt-card-desc">
                 Scoped machine-to-machine tokens with deterministic prefixes (dl_live_ and dl_test_)
                 and sha256 checksums.
-              </p>
+              </Text>
               <div className="portal-mkt-card-tags">
                 <span className="portal-mkt-card-tag">Scoped Permissions</span>
                 <span className="portal-mkt-card-tag">Instant Revocation</span>
@@ -89,11 +96,13 @@ export default function DevelopersPage(): React.JSX.Element {
                 </div>
                 <span className="portal-mkt-brand-badge">Micro-Frontend</span>
               </div>
-              <h3 className="portal-mkt-card-title">Unified Single Sign-On</h3>
-              <p className="portal-mkt-card-desc">
+              <UIHeading as="h3" className="portal-mkt-card-title">
+                Unified Single Sign-On
+              </UIHeading>
+              <Text className="portal-mkt-card-desc">
                 Cross-application session propagation via standard HTTP-only secure cookie exchanges
                 and OIDC redirects.
-              </p>
+              </Text>
               <div className="portal-mkt-card-tags">
                 <span className="portal-mkt-card-tag">Zero Session Desync</span>
                 <span className="portal-mkt-card-tag">Sub-Domain SSO</span>

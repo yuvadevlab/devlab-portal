@@ -17,7 +17,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
-import { Button } from "@devlab-portal/ui";
+import { Button, UIHeading } from "@devlab-portal/ui";
 import { TabKey, AuditAction } from "@/lib/constants/enums";
 import { UI_COPY } from "@/lib/ui-copy";
 import { AuditInspectorDrawer } from "@/features/audit/components/audit-inspector-drawer";
@@ -130,7 +130,7 @@ export const RecentActivity: React.FC<RecentActivityProps> = ({
   return (
     <section className="activity-section">
       <div className="section-heading">
-        <h2>
+        <UIHeading as="h2">
           <Activity className="section-heading-icon" />
           {UI_COPY.APPS.RECENT_ACTIVITY.TITLE}
           <span
@@ -140,7 +140,7 @@ export const RecentActivity: React.FC<RecentActivityProps> = ({
               ? UI_COPY.APPS.RECENT_ACTIVITY.LIVE_BADGE
               : UI_COPY.APPS.RECENT_ACTIVITY.STATUS_NOMINAL}
           </span>
-        </h2>
+        </UIHeading>
         <Button
           variant="ghost"
           size="sm"

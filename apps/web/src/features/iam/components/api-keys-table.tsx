@@ -13,16 +13,17 @@ import {
   Button,
   SearchInput,
   Select,
-  SelectTrigger,
-  SelectValue,
   SelectContent,
   SelectItem,
+  SelectTrigger,
+  SelectValue,
   Table,
-  TableHeader,
   TableBody,
-  TableHead,
-  TableRow,
   TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Text,
 } from "@devlab-portal/ui";
 import { Heading } from "@devlab-portal/ui";
 import { IamMetrics } from "./iam-metrics";
@@ -148,7 +149,9 @@ export const ApiKeysTable: React.FC<ApiKeysTableProps> = ({
                 </TableCell>
                 <TableCell className="cell-mono-muted">{getAppName(k.appId)}</TableCell>
                 <TableCell>
-                  <code className="cell-code-muted">{k.keyPrefix}…</code>
+                  <Text as="code" className="cell-code-muted">
+                    {k.keyPrefix}…
+                  </Text>
                 </TableCell>
                 <TableCell>
                   <div className="scope-list">
@@ -203,7 +206,9 @@ export const ApiKeysTable: React.FC<ApiKeysTableProps> = ({
           </TableBody>
         </Table>
 
-        {filteredKeys.length === 0 && <p className="empty-state">{UI_COPY.IAM.TABLE.EMPTY_TEXT}</p>}
+        {filteredKeys.length === 0 && (
+          <Text className="empty-state">{UI_COPY.IAM.TABLE.EMPTY_TEXT}</Text>
+        )}
       </div>
 
       <div className="table-footer-info">

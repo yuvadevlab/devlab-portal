@@ -8,7 +8,7 @@
  */
 
 import React from "react";
-import { Input, Label, Textarea } from "@devlab-portal/ui";
+import { Input, Label, Text, Textarea } from "@devlab-portal/ui";
 import { UI_COPY } from "@/lib/ui-copy";
 import type { RegisterWizardFormState } from "@/features/apps/types";
 
@@ -77,7 +77,7 @@ export const WizardStepNetwork: React.FC<WizardStepNetworkProps> = ({ form, onCh
           placeholder={UI_COPY.APPS.WIZARD.FIELDS.CALLBACK_PLACEHOLDER}
           className="form-field-textarea-mono"
         />
-        <p className="form-field-hint">{UI_COPY.APPS.WIZARD.FIELDS.CALLBACK_HELP}</p>
+        <Text className="form-field-hint">{UI_COPY.APPS.WIZARD.FIELDS.CALLBACK_HELP}</Text>
       </div>
     </div>
   );

@@ -10,6 +10,7 @@ import React from "react";
 import { Layers } from "lucide-react";
 import { UI_COPY } from "@/lib/ui-copy";
 import { AUTH_COPY } from "@/lib/ui-copy/auth";
+import { Text } from "@devlab-portal/ui";
 
 export interface AuthBrandLogoProps {
   /** Optional target application name being authorized for single sign-on */
@@ -46,7 +47,7 @@ export function AuthBrandLogo({
       </div>
       {showSsoBadge && targetAppName && (
         <span className="dl-auth-sso-badge">
-          {AUTH_COPY.LOGIN.SSO_BADGE_PREFIX} <strong>{targetAppName}</strong>
+          {AUTH_COPY.LOGIN.SSO_BADGE_PREFIX} <Text as="strong">{targetAppName}</Text>
         </span>
       )}
     </div>

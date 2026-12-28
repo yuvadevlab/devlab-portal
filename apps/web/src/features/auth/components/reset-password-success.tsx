@@ -9,6 +9,7 @@
 import React from "react";
 import { CheckCircle2 } from "lucide-react";
 import { UI_COPY } from "@/lib/ui-copy";
+import { Text } from "@devlab-portal/ui";
 
 /**
  * Success visual feedback state displayed when password reset completes.
@@ -21,7 +22,7 @@ export function ResetPasswordSuccess(): React.JSX.Element {
       <div className="dl-auth-success-icon-wrapper">
         <CheckCircle2 size={24} />
       </div>
-      <p className="dl-auth-success-redirect-text">{copy.REDIRECTING}</p>
+      <Text className="dl-auth-success-redirect-text">{copy.REDIRECTING}</Text>
     </div>
   );
 }
