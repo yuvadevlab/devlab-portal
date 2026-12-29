@@ -37,7 +37,7 @@ import type {
 export * from "./types/api";
 
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_DEVLAB_PORTAL_API_URL || "http://localhost:4000";
+  process.env.NEXT_PUBLIC_DEVLAB_PORTAL_API_URL || "http://localhost:4001";
 
 let cachedToken: string | null = null;
 let isSessionInvalidated = false;

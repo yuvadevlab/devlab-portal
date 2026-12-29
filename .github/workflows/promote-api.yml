@@ -35,7 +35,7 @@ jobs:
     with:
       service-name: devlab-portal-api
       image-tag: ${{ inputs.image_tag || 'latest' }}
-      port: 4000
+      port: 4001
       max-instances: 5
       infisical-project-slug: devlab-portal-5i-ln
       infisical-secret-path: /api

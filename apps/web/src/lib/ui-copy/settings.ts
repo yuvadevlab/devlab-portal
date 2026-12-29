@@ -22,7 +22,7 @@ export const SETTINGS_COPY = {
   IDENTITY: {
     TITLE: "Identity configuration",
     ISSUER: "Issuer",
-    ISSUER_VAL: "http://localhost:4000",
+    ISSUER_VAL: "http://localhost:4001",
     ALGORITHM: "Signing algorithm",
     ALGORITHM_VAL: "RS256",
     LIFETIME: "Token lifetime",
@@ -49,7 +49,7 @@ export const SETTINGS_COPY = {
   CONNECTION: {
     TITLE: "Cluster connection",
     PORT: "Portal API port",
-    PORT_VAL: ":4000",
+    PORT_VAL: ":4001",
     TRANSPORT: "Transport",
     TRANSPORT_VAL: "Redis Pub/Sub",
     WARNING: "Protected by DevLab RBAC and cryptographic key verification.",

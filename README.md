@@ -33,9 +33,9 @@
 
 | Surface                                   | Local Port                             | Dev Environment                                 | Production Environment                      |
 | ----------------------------------------- | -------------------------------------- | ----------------------------------------------- | ------------------------------------------- |
-| **Portal Web Console (`apps/web`)**       | `:3000`                                | https://portal-dev-yuvadevlab.vercel.app        | https://portal-yuvadevlab.vercel.app        |
-| **Portal Control Plane API (`apps/api`)** | `:4000`                                | `devlab-portal-api-dev-3vk6wlo5vq-as.a.run.app` | `devlab-portal-api-3vk6wlo5vq-as.a.run.app` |
-| **FinAI (`fin-ai`)**                      | Web `:3001` / API `:4001`              | https://fin-ai-dev-yuvadevlab.vercel.app        | https://fin-ai-yuvadevlab.vercel.app        |
+| **Portal Web Console (`apps/web`)**       | `:3001`                                | https://portal-dev-yuvadevlab.vercel.app        | https://portal-yuvadevlab.vercel.app        |
+| **Portal Control Plane API (`apps/api`)** | `:4001`                                | `devlab-portal-api-dev-3vk6wlo5vq-as.a.run.app` | `devlab-portal-api-3vk6wlo5vq-as.a.run.app` |
+| **FinAI (`fin-ai`)**                      | Web `:3003` / API `:4003`              | https://fin-ai-dev-yuvadevlab.vercel.app        | https://fin-ai-yuvadevlab.vercel.app        |
 | **DevLab AI Studio (`ai-studio`)**        | Web `:3002` / API `:4002` / GW `:8002` | https://ai-studio-dev-yuvadevlab.vercel.app     | https://ai-studio-yuvadevlab.vercel.app     |
 
 ---
@@ -50,15 +50,15 @@ graph TD
     end
 
     subgraph Portal["DevLab Portal"]
-        Web["Portal Web Console<br/>Next.js 15 (:3000)"]
-        API["Portal Control Plane API<br/>NestJS 11 (:4000)"]
+        Web["Portal Web Console<br/>Next.js 15 (:3001)"]
+        API["Portal Control Plane API<br/>NestJS 11 (:4001)"]
         Secret["GCP Secret Manager<br/>JWT_PRIVATE_KEY (RS256)"]
         DB[("Neon PostgreSQL<br/>devlab_portal")]
         Redis[("Upstash Redis (devlab-redis)<br/>REDIS_KEY_PREFIX: dev:portal: / prod:portal:")]
     end
 
     subgraph Consumers["Deployed Ecosystem Apps"]
-        FinAI["FinAI (fin-ai)<br/>Web :3001 | API :4001"]
+        FinAI["FinAI (fin-ai)<br/>Web :3003 | API :4003"]
         Studio["DevLab AI Studio (ai-studio)<br/>Web :3002 | API :4002 | GW :8002"]
     end
 
@@ -105,8 +105,8 @@ pnpm db:push
 pnpm db:seed
 
 # 4. Start services with live dev secrets from Infisical
-pnpm dev:api  # Portal Control Plane API (:4000)
-pnpm dev:web  # Portal Web Console (:3000)
+pnpm dev:api  # Portal Control Plane API (:4001)
+pnpm dev:web  # Portal Web Console (:3001)
 
 # Or run with local .env files copied from .env.example:
 pnpm dev

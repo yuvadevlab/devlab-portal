@@ -2,7 +2,7 @@
 
 NestJS 11 REST, GraphQL, and WebSocket API powering DevLab Portal authentication, RS256 OIDC/JWKS signing, multi-tenant RBAC, M2M API key validation, and AI Studio app lifecycle sync.
 
-- **Local Port:** `:4000`
+- **Local Port:** `:4001`
 - **Dev URL:** `https://devlab-portal-api-dev-3vk6wlo5vq-as.a.run.app`
 - **Prod URL:** `https://devlab-portal-api-3vk6wlo5vq-as.a.run.app`
 - **Root Docs:** [`../../README.md`](../../README.md) · [`../../docs/architecture.md`](../../docs/architecture.md) · [`../../docs/deployment.md`](../../docs/deployment.md)

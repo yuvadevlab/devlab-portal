@@ -9,7 +9,7 @@
 
 **DevLab Portal** is the centralized Identity Provider (IdP), OIDC/JWKS authority, multi-tenant RBAC manager, and M2M API key control plane for the deployed Yuva DevLab ecosystem:
 
-- **FinAI (`fin-ai`)** — AI Financial Intelligence platform (`Web :3001` / `API :4001`)
+- **FinAI (`fin-ai`)** — AI Financial Intelligence platform (`Web :3003` / `API :4003`)
 - **DevLab AI Studio (`ai-studio`)** — Central AI Gateway & Agent Control Plane (`Web :3002` / `API :4002` / `Gateway :8002`)
 
 ---
@@ -18,9 +18,9 @@
 
 | Component                    | Local Port                  | Dev URL                                                 | Production URL                                      |
 | ---------------------------- | --------------------------- | ------------------------------------------------------- | --------------------------------------------------- |
-| **Portal Web (`apps/web`)**  | `:3000`                     | https://portal-dev-yuvadevlab.vercel.app                | https://portal-yuvadevlab.vercel.app                |
-| **Portal API (`apps/api`)**  | `:4000`                     | `https://devlab-portal-api-dev-3vk6wlo5vq-as.a.run.app` | `https://devlab-portal-api-3vk6wlo5vq-as.a.run.app` |
-| **FinAI Web / API**          | `:3001` / `:4001`           | https://fin-ai-dev-yuvadevlab.vercel.app                | https://fin-ai-yuvadevlab.vercel.app                |
+| **Portal Web (`apps/web`)**  | `:3001`                     | https://portal-dev-yuvadevlab.vercel.app                | https://portal-yuvadevlab.vercel.app                |
+| **Portal API (`apps/api`)**  | `:4001`                     | `https://devlab-portal-api-dev-3vk6wlo5vq-as.a.run.app` | `https://devlab-portal-api-3vk6wlo5vq-as.a.run.app` |
+| **FinAI Web / API**          | `:3003` / `:4003`           | https://fin-ai-dev-yuvadevlab.vercel.app                | https://fin-ai-yuvadevlab.vercel.app                |
 | **AI Studio Web / API / GW** | `:3002` / `:4002` / `:8002` | https://ai-studio-dev-yuvadevlab.vercel.app             | https://ai-studio-yuvadevlab.vercel.app             |
 
 ---
@@ -69,6 +69,6 @@
 pnpm install
 pnpm db:push
 pnpm db:seed
-pnpm dev        # Web (:3000) + API (:4000)
+pnpm dev        # Web (:3001) + API (:4001)
 pnpm check      # ESLint + TypeScript check
 ```

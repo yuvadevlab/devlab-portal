@@ -74,7 +74,7 @@ sequenceDiagram
 - **Backend Endpoints (`apps/api/src/modules/supervisor/supervisor.controller.ts`):**
   - `GET /api/v1/supervisor/status` & `GET /api/v1/supervisor/status/:id` — Reports running PIDs, uptime, and state.
   - `GET /api/v1/supervisor/dependencies/:id` — Inspects upstream/downstream service dependencies.
-  - `GET /api/v1/supervisor/ports` — Reports active local port bindings (`:3000`, `:4000`, `:3001`, `:4001`, `:3002`, `:4002`, `:8002`).
+  - `GET /api/v1/supervisor/ports` — Reports active local port bindings (`:3001`, `:4001`, `:3003`, `:4003`, `:3002`, `:4002`, `:8002`).
   - `GET /api/v1/supervisor/logs/:id` — Streams/fetches recent process logs.
   - `POST /api/v1/supervisor/register` & `DELETE /api/v1/supervisor/:id` — Registers/unregisters local workspace paths.
   - `POST /api/v1/supervisor/validate-path` — Validates filesystem path safety before registration.

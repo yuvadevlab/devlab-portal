@@ -14,7 +14,7 @@ Covers `/login`, `/forgot-password`, `/reset-password`, and all `/auth/*` + `/oa
 - **Target Personas:** End users, developers, operators, and admins signing into Portal directly or arriving from a downstream app (`fin-ai`, `ai-studio`).
 - **User Journey:**
   1. **Direct Login:** User enters email and password in `LoginForm` and clicks **Sign In**. On success, Portal stores the session cookie/token and redirects to `/apps`.
-  2. **SSO Handoff (`SsoHandoffCard`):** When redirected from a client app (e.g., `fin-ai` on `:3001` or `ai-studio` on `:3002`), the page displays the requesting application's branding (resolved via `GET /api/v1/platform/apps/:appId/branding`).
+  2. **SSO Handoff (`SsoHandoffCard`):** When redirected from a client app (e.g., `fin-ai` on `:3003` or `ai-studio` on `:3002`), the page displays the requesting application's branding (resolved via `GET /api/v1/platform/apps/:appId/branding`).
   3. **Already Authenticated Fast-Path:** If the user already holds a valid Portal session and `prompt=login` is not forced, `LoginView` lets the user continue seamlessly or switch accounts cleanly.
   4. **Account Switching:** Clicking **Switch Account** clears the local session and forces fresh credential entry (`prompt=login`) so the new user's identity flows back to the requesting app.
 - **UI States:**
