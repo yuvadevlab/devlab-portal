@@ -64,7 +64,7 @@
   }
 
   /* ── Responsive Viewport Scaling ── */
-  @media (max-width: 1100px) {
+  @media (max-width: 1023px) {
     :root {
       --topbar-padding-x: 20px;
       --navbar-padding-x: 20px;
@@ -74,7 +74,7 @@
     }
   }
 
-  @media (max-width: 680px) {
+  @media (max-width: 767px) {
     :root {
       --topbar-height: 65px;
       --topbar-padding-x: 16px;
