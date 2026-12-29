@@ -122,3 +122,40 @@ export function getFaqJsonLd(
     })),
   };
 }
+
+export interface BreadcrumbItem {
+  name: string;
+  path: string;
+}
+
+export function getBreadcrumbJsonLd(items: readonly BreadcrumbItem[]): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      name: item.name,
+      item: buildCanonicalUrl(item.path),
+    })),
+  };
+}
+
+export interface TechArticleSchemaInput {
+  headline: string;
+  description: string;
+  path: string;
+}
+
+export function getTechArticleJsonLd(input: TechArticleSchemaInput): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    headline: input.headline,
+    description: input.description,
+    url: buildCanonicalUrl(input.path),
+    author: { "@id": `${SITE_CONFIG.BASE_URL}/#organization` },
+    publisher: { "@id": `${SITE_CONFIG.BASE_URL}/#organization` },
+    isPartOf: { "@id": `${SITE_CONFIG.BASE_URL}/#website` },
+  };
+}

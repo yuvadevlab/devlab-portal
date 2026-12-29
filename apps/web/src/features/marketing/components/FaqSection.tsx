@@ -9,6 +9,7 @@ import { Sparkles, HelpCircle } from "lucide-react";
 import { UI_COPY } from "@/lib/ui-copy";
 import { getFaqJsonLd } from "@/lib/constants/seo.constants";
 import { Text, UIHeading } from "@devlab-portal/ui";
+import { JsonLdScript } from "./JsonLdScript";
 
 export const FaqSection: React.FC = () => {
   const faqCopy = UI_COPY.MARKETING.FAQ;
@@ -16,10 +17,7 @@ export const FaqSection: React.FC = () => {
 
   return (
     <section className="portal-mkt-section portal-mkt-section--bordered" id="faq">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
-      />
+      <JsonLdScript data={faqJsonLd} />
       <div className="portal-mkt-container">
         <div className="portal-mkt-section-header">
           <div className="portal-mkt-badge-pill">
@@ -33,13 +31,13 @@ export const FaqSection: React.FC = () => {
 
         <div className="portal-mkt-faq-list">
           {faqCopy.ITEMS.map((item) => (
-            <div key={item.question} className="portal-mkt-faq-item">
-              <UIHeading as="h3" className="portal-mkt-faq-q flex items-center gap-2">
+            <article key={item.question} className="portal-mkt-faq-item">
+              <UIHeading as="h3" className="portal-mkt-faq-q">
                 <HelpCircle size={16} />
                 <span>{item.question}</span>
               </UIHeading>
               <Text className="portal-mkt-faq-a">{item.answer}</Text>
-            </div>
+            </article>
           ))}
         </div>
       </div>

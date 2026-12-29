@@ -14,12 +14,15 @@ export const APP_ROUTES = {
   APPS: "/apps",
   IAM: "/iam",
   AUDIT: "/audit",
+  ACCESS_REQUESTS: "/access-requests",
   TEAM: "/team",
   SETTINGS: "/settings",
   ECOSYSTEM: "/ecosystem",
   ARCHITECTURE: "/architecture",
   DEVELOPERS: "/developers",
+  SECURITY: "/security",
   ABOUT: "/about",
+  REQUEST_ACCESS: "/request-access",
   PRIVACY_POLICY: "/privacy-policy",
   TERMS_OF_SERVICE: "/terms-of-service",
   TAB: (tab: string) => (tab === "apps" ? "/apps" : `/${tab}`),
@@ -31,6 +34,7 @@ export const ROUTES = {
   MARKETING_ECOSYSTEM: APP_ROUTES.ECOSYSTEM,
   MARKETING_ARCHITECTURE: APP_ROUTES.ARCHITECTURE,
   MARKETING_DEVELOPERS: APP_ROUTES.DEVELOPERS,
+  MARKETING_SECURITY: APP_ROUTES.SECURITY,
   MARKETING_ABOUT: APP_ROUTES.ABOUT,
 } as const;
 
@@ -49,6 +53,8 @@ export const API_ROUTES = {
   API_KEY_BY_ID: (id: string) => `/api/v1/api-keys/${encodeURIComponent(id)}`,
   AUDIT_LOGS: (limit = 50, offset = 0) =>
     `/api/v1/audit-logs?limit=${encodeURIComponent(limit)}&offset=${encodeURIComponent(offset)}`,
+  ACCESS_REQUESTS: "/api/v1/access-requests",
+  ACCESS_REQUEST_BY_ID: (id: string) => `/api/v1/access-requests/${encodeURIComponent(id)}`,
   USERS: "/api/v1/users",
   USER_BY_ID: (id: string) => `/api/v1/users/${id}`,
   JWKS: "/.well-known/jwks.json",

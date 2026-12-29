@@ -10,15 +10,17 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Layers, Moon, Sun, Menu, X, ArrowRight } from "lucide-react";
+import { Layers, Moon, Sun, Menu, X } from "lucide-react";
 import { Button, useTheme } from "@devlab-portal/ui";
 import { ROUTES } from "@/lib/constants/routes";
 import { UI_COPY } from "@/lib/ui-copy";
+import { PortalAccessButton } from "./PortalAccessButton";
 
 const NAV_ITEMS = [
   { href: ROUTES.MARKETING_ECOSYSTEM, labelKey: "ECOSYSTEM" as const },
   { href: ROUTES.MARKETING_ARCHITECTURE, labelKey: "ARCHITECTURE" as const },
   { href: ROUTES.MARKETING_DEVELOPERS, labelKey: "DEVELOPERS" as const },
+  { href: ROUTES.MARKETING_SECURITY, labelKey: "SECURITY" as const },
   { href: ROUTES.MARKETING_ABOUT, labelKey: "ABOUT" as const },
 ];
 const MOBILE_NAV_ID = "portal-mkt-mobile-nav";
@@ -70,12 +72,13 @@ export const PublicHeader: React.FC = () => {
               {isLight ? <Moon size={16} /> : <Sun size={16} />}
             </Button>
 
-            <Link href={ROUTES.LOGIN}>
-              <Button variant="default" size="sm">
-                <span>{copy.NAV.CONSOLE}</span>
-                <ArrowRight size={14} />
-              </Button>
-            </Link>
+            <PortalAccessButton
+              signedOutLabel={copy.NAV.SIGN_IN}
+              signedInLabel={copy.NAV.OPEN_CONSOLE}
+              size="sm"
+              variant="default"
+              arrowSize={14}
+            />
 
             <Button
               variant="ghost"

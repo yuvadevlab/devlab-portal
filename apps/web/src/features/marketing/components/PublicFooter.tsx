@@ -13,6 +13,7 @@ import { Text, UIHeading } from "@devlab-portal/ui";
 
 export const PublicFooter: React.FC = () => {
   const copy = UI_COPY.MARKETING.FOOTER;
+  const links = UI_COPY.MARKETING.PAGES.FOOTER_LINKS;
 
   return (
     <footer className="portal-mkt-footer">
@@ -21,7 +22,7 @@ export const PublicFooter: React.FC = () => {
           <div>
             <div className="portal-mkt-brand-link">
               <Layers size={18} />
-              <span>DevLab Portal</span>
+              <span>{UI_COPY.MARKETING.BRAND_NAME}</span>
             </div>
             <Text className="portal-mkt-footer-desc">{copy.DESC}</Text>
           </div>
@@ -38,7 +39,7 @@ export const PublicFooter: React.FC = () => {
                   rel="noopener noreferrer"
                   className="portal-mkt-footer-link"
                 >
-                  FinAI
+                  {links.PRODUCT_FIN_AI}
                 </a>
               </li>
               <li>
@@ -48,7 +49,7 @@ export const PublicFooter: React.FC = () => {
                   rel="noopener noreferrer"
                   className="portal-mkt-footer-link"
                 >
-                  OrchestrAI
+                  {links.PRODUCT_ORCHESTR_AI}
                 </a>
               </li>
               <li>
@@ -58,7 +59,7 @@ export const PublicFooter: React.FC = () => {
                   rel="noopener noreferrer"
                   className="portal-mkt-footer-link"
                 >
-                  DevLab Guard
+                  {links.PRODUCT_GUARD}
                 </a>
               </li>
               <li>
@@ -68,7 +69,7 @@ export const PublicFooter: React.FC = () => {
                   rel="noopener noreferrer"
                   className="portal-mkt-footer-link"
                 >
-                  DevLab Logs
+                  {links.PRODUCT_LOGS}
                 </a>
               </li>
               <li>
@@ -78,7 +79,7 @@ export const PublicFooter: React.FC = () => {
                   rel="noopener noreferrer"
                   className="portal-mkt-footer-link"
                 >
-                  IncidentAI
+                  {links.PRODUCT_INCIDENT_AI}
                 </a>
               </li>
             </ul>
@@ -91,22 +92,32 @@ export const PublicFooter: React.FC = () => {
             <ul className="portal-mkt-footer-list">
               <li>
                 <Link href={ROUTES.MARKETING_ECOSYSTEM} className="portal-mkt-footer-link">
-                  Fleet Overview
+                  {links.PLATFORM_FLEET}
                 </Link>
               </li>
               <li>
                 <Link href={ROUTES.MARKETING_ARCHITECTURE} className="portal-mkt-footer-link">
-                  RS256 & OIDC Specs
+                  {links.PLATFORM_SPECS}
                 </Link>
               </li>
               <li>
                 <Link href={ROUTES.MARKETING_DEVELOPERS} className="portal-mkt-footer-link">
-                  Developer Docs
+                  {links.PLATFORM_DEVELOPERS}
+                </Link>
+              </li>
+              <li>
+                <Link href={ROUTES.MARKETING_SECURITY} className="portal-mkt-footer-link">
+                  {links.PLATFORM_SECURITY}
                 </Link>
               </li>
               <li>
                 <Link href={ROUTES.MARKETING_ABOUT} className="portal-mkt-footer-link">
-                  About DevLab
+                  {links.PLATFORM_ABOUT}
+                </Link>
+              </li>
+              <li>
+                <Link href={ROUTES.REQUEST_ACCESS} className="portal-mkt-footer-link">
+                  {links.PLATFORM_REQUEST_ACCESS}
                 </Link>
               </li>
             </ul>
@@ -119,22 +130,22 @@ export const PublicFooter: React.FC = () => {
             <ul className="portal-mkt-footer-list">
               <li>
                 <Link href={ROUTES.PRIVACY_POLICY} className="portal-mkt-footer-link">
-                  Privacy Policy
+                  {links.LEGAL_PRIVACY}
                 </Link>
               </li>
               <li>
                 <Link href={ROUTES.TERMS_OF_SERVICE} className="portal-mkt-footer-link">
-                  Terms of Service
+                  {links.LEGAL_TERMS}
                 </Link>
               </li>
               <li>
                 <a
-                  href="https://github.com/yuvadevlab"
+                  href={EXTERNAL_ROUTES.DOCS}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="portal-mkt-footer-link"
                 >
-                  GitHub
+                  {links.LEGAL_GITHUB}
                 </a>
               </li>
             </ul>

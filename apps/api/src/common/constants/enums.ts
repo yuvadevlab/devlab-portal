@@ -32,6 +32,7 @@ export enum AuditAction {
   USER_UPDATED = "USER_UPDATED",
   USER_DELETED = "USER_DELETED",
   STATUS_UPDATED = "STATUS_UPDATED",
+  ACCESS_REQUEST_UPDATED = "ACCESS_REQUEST_UPDATED",
 }
 
 /** Target entity types for audit trail tracking */
@@ -40,6 +41,14 @@ export enum AuditTargetType {
   API_KEY = "api_key",
   USER = "user",
   TENANT = "tenant",
+  ACCESS_REQUEST = "access_request",
+}
+
+/** Early-access request moderation status */
+export enum AccessRequestStatus {
+  PENDING = "PENDING",
+  APPROVED = "APPROVED",
+  REJECTED = "REJECTED",
 }
 
 /** Runtime environment scope for registered applications */

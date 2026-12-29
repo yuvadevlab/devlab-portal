@@ -6,6 +6,7 @@
  */
 
 import { MARKETING_FAQS } from "./marketing-faq";
+import { MARKETING_PAGES_COPY } from "./marketing-pages";
 
 export const MARKETING_COPY = {
   BRAND_NAME: "DevLab Portal",
@@ -77,8 +78,53 @@ export const MARKETING_COPY = {
   CTA_BANNER: {
     TITLE: "Ready to Unify Your Distributed AI Infrastructure?",
     SUBTITLE: "Access the DevLab Control Plane or integrate with the OIDC authority today.",
-    ACTION_PRIMARY: "Sign In to Console",
+    ACTION_PRIMARY: "Sign In",
     ACTION_SECONDARY: "View Architecture",
+  },
+  CTA_VARIANTS: {
+    HOME: {
+      TITLE: "Ready to Unify Your Distributed AI Infrastructure?",
+      SUBTITLE: "Sign in to the DevLab Control Plane or inspect the RS256 OIDC architecture.",
+      PRIMARY_LABEL: "Sign In",
+      PRIMARY_SIGNED_IN_LABEL: "Open Console",
+      SECONDARY_LABEL: "View Architecture",
+    },
+    ARCHITECTURE: {
+      TITLE: "Ready to Integrate With the OIDC Authority?",
+      SUBTITLE:
+        "Follow the developer quickstart to wire RS256 JWKS verification, SSO callbacks, and scoped API keys.",
+      PRIMARY_LABEL: "Developer Docs",
+      SECONDARY_LABEL: "Explore Fleet",
+    },
+    DEVELOPERS: {
+      TITLE: "Need Deep Protocol & Security Details?",
+      SUBTITLE:
+        "Review the cryptographic guarantees, Redis revocation bus, and multi-tenant isolation model.",
+      PRIMARY_LABEL: "Sign In",
+      PRIMARY_SIGNED_IN_LABEL: "Open Console",
+      SECONDARY_LABEL: "Security & Governance",
+    },
+    ECOSYSTEM: {
+      TITLE: "Build on the Unified DevLab Identity Layer",
+      SUBTITLE:
+        "Connect your next service using @yuva-devlab/auth-client and manage keys from one console.",
+      PRIMARY_LABEL: "Open Console",
+      PRIMARY_SIGNED_IN_LABEL: "Open Console",
+      SECONDARY_LABEL: "Developer Docs",
+    },
+    SECURITY: {
+      TITLE: "Verify Our Architecture End to End",
+      SUBTITLE: "Inspect the token issuance flow, dual health checks, and SDK integration guides.",
+      PRIMARY_LABEL: "View Architecture",
+      SECONDARY_LABEL: "Developer Docs",
+    },
+    ABOUT: {
+      TITLE: "Explore the Platforms Running on DevLab Portal",
+      SUBTITLE:
+        "See how FinAI, OrchestrAI, DevLab Guard, DevLab Logs, and IncidentAI share one identity plane.",
+      PRIMARY_LABEL: "Explore Fleet",
+      SECONDARY_LABEL: "Developer Docs",
+    },
   },
   NAV: {
     ARIA_NAV: "Public navigation menu",
@@ -86,8 +132,10 @@ export const MARKETING_COPY = {
     ECOSYSTEM: "Ecosystem",
     ARCHITECTURE: "Architecture",
     DEVELOPERS: "Developers",
+    SECURITY: "Security",
     ABOUT: "About",
     SIGN_IN: "Sign In",
+    OPEN_CONSOLE: "Open Console",
     CONSOLE: "Console",
     SWITCH_TO_DARK_THEME: "Switch to dark theme",
     SWITCH_TO_LIGHT_THEME: "Switch to light theme",
@@ -102,4 +150,5 @@ export const MARKETING_COPY = {
     DISCLAIMER: "DevLab Portal is engineered by Yuva DevLab. All rights reserved.",
     COPYRIGHT: "© 2026 Yuva DevLab. MIT Licensed.",
   },
+  PAGES: MARKETING_PAGES_COPY,
 } as const;

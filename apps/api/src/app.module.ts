@@ -20,6 +20,8 @@ import { UsersModule } from "./modules/users/users.module";
 import { PlatformModule } from "./modules/platform/platform.module";
 import { SupervisorModule } from "./modules/supervisor/supervisor.module";
 import { HealthModule } from "./modules/health/health.module";
+import { NotificationsModule } from "./modules/notifications/notifications.module";
+import { AccessRequestsModule } from "./modules/access-requests/access-requests.module";
 
 const INITIAL_GRAPHQL_DOCUMENT = `# Welcome to DevLab Portal GraphQL Explorer
 query PlaceholderQuery {
@@ -77,6 +79,8 @@ query PlaceholderQuery {
     WebsocketModule,
     UsersModule,
     PlatformModule,
+    NotificationsModule,
+    AccessRequestsModule,
     ...(process.env.ENABLE_LOCAL_SUPERVISOR === "true" && process.env.NODE_ENV !== "production"
       ? [SupervisorModule]
       : []),
