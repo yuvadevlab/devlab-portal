@@ -144,7 +144,7 @@ export const DEVLAB_PORTAL_CORE_CONFIG: AppProcessConfig = {
   dependsOn: [],
   env: {},
   ports: [3000, 4000],
-  healthUrl: "http://localhost:4000/api/v1/health",
+  healthUrl: "http://localhost:4001/api/v1/health",
   readinessTimeoutMs: 25000,
   autoRestartOnCrash: false,
 };

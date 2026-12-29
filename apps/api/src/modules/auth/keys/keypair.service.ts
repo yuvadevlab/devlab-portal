@@ -120,7 +120,7 @@ export class KeypairService implements OnModuleInit {
     payload: Record<string, unknown>,
     options: { expiresIn?: string; subject?: string; audience?: string } = {},
   ): Promise<string> {
-    const issuer = process.env.OIDC_ISSUER || "http://localhost:4000";
+    const issuer = process.env.OIDC_ISSUER || "http://localhost:4001";
     let jwtBuilder = new jose.SignJWT(payload)
       .setProtectedHeader({ alg: "RS256", kid: this.keyId })
       .setIssuedAt()
@@ -141,7 +141,7 @@ export class KeypairService implements OnModuleInit {
    * Verifies an RS256 JSON Web Token against the active (or previous rotated) public key.
    */
   async verifyJwt(token: string): Promise<jose.JWTVerifyResult> {
-    const issuer = process.env.OIDC_ISSUER || "http://localhost:4000";
+    const issuer = process.env.OIDC_ISSUER || "http://localhost:4001";
     try {
       return await jose.jwtVerify(token, this.publicKey, { issuer });
     } catch (primaryErr) {

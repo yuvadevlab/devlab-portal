@@ -59,7 +59,7 @@ jobs:
       service-name: devlab-portal-api-staging
       image-name: devlab-portal-api
       dockerfile: Dockerfile.api
-      port: 4000
+      port: 4001
       infisical-project-slug: devlab-portal-5i-ln
       infisical-env-slug: staging
       infisical-secret-path: /api

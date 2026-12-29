@@ -12,7 +12,7 @@ The deployed DevLab ecosystem consists of distinct web and API applications (**F
 
 DevLab Portal serves as the single Identity Provider (IdP) and OIDC/JWKS authority:
 
-1. Users authenticate centrally at DevLab Portal (`https://portal-dev-yuvadevlab.vercel.app` in dev, `https://portal-yuvadevlab.vercel.app` in prod, `:3000` locally).
+1. Users authenticate centrally at DevLab Portal (`https://portal-dev-yuvadevlab.vercel.app` in dev, `https://portal-yuvadevlab.vercel.app` in prod, `:3001` locally).
 2. `KeypairService` signs RS256 JWTs using a persistent 2048-bit RSA private key (`JWT_PRIVATE_KEY` mounted from GCP Secret Manager) and derives `kid` from `jose.calculateJwkThumbprint(jwk, "sha256")`.
 3. Consumer APIs verify incoming tokens statelessly via `GET /.well-known/jwks.json` using `@yuva-devlab/auth-server` / `devlab-auth`, which automatically refresh JWKS on `kid` rotation (`JWT_PREVIOUS_PUBLIC_KEY` supports zero-downtime rotation).
 4. Redirection parameters (`?app=<id>&redirect=<url>`) and `apps` JWT claims enforce per-user application access across `fin-ai` and `ai-studio`.

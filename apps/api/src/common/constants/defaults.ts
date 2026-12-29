@@ -9,8 +9,8 @@ export const DEFAULT_REDIS_URL = "redis://localhost:6379";
 
 /** Default local service origins */
 export const DEFAULT_ORIGIN = {
-  PORTAL: "http://localhost:3000",
-  API: "http://localhost:4000",
+  PORTAL: "http://localhost:3001",
+  API: "http://localhost:4001",
   STUDIO_API: "http://localhost:4002",
 } as const;
 

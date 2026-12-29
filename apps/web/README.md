@@ -2,7 +2,7 @@
 
 Next.js 15 App Router administrative console for managing Yuva DevLab tenants, registered applications, team access, M2M API keys, audit logs, and OIDC/JWKS settings.
 
-- **Local Port:** `:3000`
+- **Local Port:** `:3001`
 - **Dev URL:** https://portal-dev-yuvadevlab.vercel.app
 - **Prod URL:** https://portal-yuvadevlab.vercel.app
 - **Root Docs:** [`../../README.md`](../../README.md) · [`../../docs/architecture.md`](../../docs/architecture.md) · [`../../docs/deployment.md`](../../docs/deployment.md)

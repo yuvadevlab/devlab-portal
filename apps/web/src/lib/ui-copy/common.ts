@@ -111,7 +111,7 @@ export const COMMON_COPY = {
     MAIN_NAVIGATION: "Main navigation",
   },
   FOOTER: {
-    API: "API :4000",
+    API: "API :4001",
     REDIS: "Redis active",
     DOCS: "Docs",
     APPS_ACTIVE: "Apps Active",
