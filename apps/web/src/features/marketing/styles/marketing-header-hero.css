@@ -3,7 +3,7 @@
  * @description Semantic component styles for DevLab Portal marketing header, navigation, and hero.
  */
 
-@layer dl-components {
+@layer dl-app {
   .portal-mkt-page {
     display: flex;
     flex-direction: column;
@@ -51,6 +51,12 @@
     font-size: 1.125rem;
   }
 
+  .portal-mkt-brand-link .dl-text:not(.portal-mkt-brand-badge) {
+    font: inherit;
+    letter-spacing: inherit;
+    line-height: inherit;
+  }
+
   .portal-mkt-brand-link svg {
     width: 20px;
     height: 20px;
@@ -58,13 +64,23 @@
   }
 
   .portal-mkt-brand-badge {
+    display: inline-flex;
+    align-items: center;
     font-size: 0.6875rem;
     font-weight: 600;
-    padding: 0.125rem 0.5rem;
+    line-height: 1.25;
+    white-space: nowrap;
+    padding: 0.1875rem 0.5rem;
     border-radius: 9999px;
     background-color: rgba(94, 216, 169, 0.15);
     color: var(--dl-color-primary, #5ed8a9);
     border: 1px solid rgba(94, 216, 169, 0.3);
+  }
+
+  .portal-mkt-page .dl-btn .dl-text {
+    font: inherit;
+    letter-spacing: inherit;
+    line-height: inherit;
   }
 
   .portal-mkt-nav {
@@ -137,10 +153,17 @@
     border-radius: 9999px;
     font-size: 0.8125rem;
     font-weight: 600;
+    line-height: 1.25;
     background: rgba(94, 216, 169, 0.1);
     color: var(--dl-color-primary, #5ed8a9);
     border: 1px solid rgba(94, 216, 169, 0.25);
     margin-bottom: 1.5rem;
+  }
+
+  .portal-mkt-badge-pill .dl-text {
+    font: inherit;
+    letter-spacing: inherit;
+    line-height: inherit;
   }
 
   .portal-mkt-badge-pill svg {
@@ -159,8 +182,14 @@
   }
 
   .portal-mkt-hero-accent {
+    font: inherit;
+    letter-spacing: inherit;
+    line-height: inherit;
+    display: inline;
     background: linear-gradient(135deg, #5ed8a9 0%, #38bdf8 100%);
+    background-clip: text;
     -webkit-background-clip: text;
+    color: transparent;
     -webkit-text-fill-color: transparent;
   }
 
@@ -206,13 +235,19 @@
     gap: 0.5rem;
   }
 
+  .portal-mkt-trust-item .dl-text {
+    font: inherit;
+    letter-spacing: inherit;
+    line-height: inherit;
+  }
+
   .portal-mkt-trust-item svg {
     width: 16px;
     height: 16px;
     flex-shrink: 0;
   }
 
-  @media (max-width: 868px) {
+  @media (max-width: 1023px) {
     .portal-mkt-nav {
       display: none;
     }
@@ -221,7 +256,7 @@
     }
   }
 
-  @media (max-width: 480px) {
+  @media (max-width: 639px) {
     .portal-mkt-container {
       padding-inline: 1rem;
     }

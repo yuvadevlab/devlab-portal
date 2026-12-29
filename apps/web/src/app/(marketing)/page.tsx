@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { getServerAuth } from "@/lib/server-auth";
 import { ROUTES } from "@/lib/constants/routes";
+import { UI_COPY } from "@/lib/ui-copy";
 import {
   PORTAL_METADATA,
   buildCanonicalUrl,
+  getOrganizationJsonLd,
+  getWebSiteJsonLd,
   getSoftwareApplicationJsonLd,
 } from "@/lib/constants/seo.constants";
 import {
@@ -14,6 +15,7 @@ import {
   WorkflowSection,
   FaqSection,
   CtaBannerSection,
+  JsonLdScript,
 } from "@/features/marketing";
 
 /**
@@ -51,27 +53,34 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function MarketingHomePage(): Promise<React.JSX.Element> {
-  const auth = await getServerAuth();
-
-  if (auth) {
-    redirect(ROUTES.APPS);
-  }
-
+export default function MarketingHomePage(): React.JSX.Element {
+  const cta = UI_COPY.MARKETING.CTA_VARIANTS.HOME;
+  const organizationJsonLd = getOrganizationJsonLd();
+  const webSiteJsonLd = getWebSiteJsonLd();
   const softwareJsonLd = getSoftwareApplicationJsonLd();
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareJsonLd) }}
-      />
+      <JsonLdScript data={[organizationJsonLd, webSiteJsonLd, softwareJsonLd]} />
       <HeroSection />
       <EcosystemFleetSection />
       <ArchitectureSection />
       <WorkflowSection />
       <FaqSection />
-      <CtaBannerSection />
+      <CtaBannerSection
+        title={cta.TITLE}
+        subtitle={cta.SUBTITLE}
+        primaryAction={{
+          label: cta.PRIMARY_LABEL,
+          signedInLabel: cta.PRIMARY_SIGNED_IN_LABEL,
+          href: ROUTES.LOGIN,
+          authAware: true,
+        }}
+        secondaryAction={{
+          label: cta.SECONDARY_LABEL,
+          href: ROUTES.MARKETING_ARCHITECTURE,
+        }}
+      />
     </>
   );
 }

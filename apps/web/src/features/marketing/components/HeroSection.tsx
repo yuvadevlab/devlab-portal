@@ -6,10 +6,11 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, ShieldCheck, Zap, KeyRound, Sparkles } from "lucide-react";
+import { ShieldCheck, Zap, KeyRound, Sparkles } from "lucide-react";
 import { Button, Text, UIHeading } from "@devlab-portal/ui";
 import { ROUTES } from "@/lib/constants/routes";
 import { UI_COPY } from "@/lib/ui-copy";
+import { PortalAccessButton } from "./PortalAccessButton";
 
 export const HeroSection: React.FC = () => {
   const heroCopy = UI_COPY.MARKETING.HERO;
@@ -32,12 +33,12 @@ export const HeroSection: React.FC = () => {
         <Text className="portal-mkt-hero-sub">{heroCopy.SUBTITLE}</Text>
 
         <div className="portal-mkt-hero-actions">
-          <Link href={ROUTES.LOGIN}>
-            <Button variant="default" size="lg">
-              <span>{heroCopy.CTA_CONSOLE}</span>
-              <ArrowRight size={15} />
-            </Button>
-          </Link>
+          <PortalAccessButton
+            signedOutLabel={UI_COPY.MARKETING.NAV.SIGN_IN}
+            signedInLabel={UI_COPY.MARKETING.NAV.OPEN_CONSOLE}
+            size="lg"
+            variant="default"
+          />
 
           <Link href={ROUTES.MARKETING_ECOSYSTEM}>
             <Button variant="outline" size="lg">

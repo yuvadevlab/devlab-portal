@@ -1,8 +1,21 @@
 import type { Metadata } from "next";
-import { Sparkles, Code2, Terminal, Cpu } from "lucide-react";
-import { buildCanonicalUrl, PORTAL_METADATA } from "@/lib/constants/seo.constants";
-import { CtaBannerSection } from "@/features/marketing";
-import { Text, UIHeading } from "@devlab-portal/ui";
+import { Sparkles } from "lucide-react";
+import {
+  buildCanonicalUrl,
+  getBreadcrumbJsonLd,
+  getTechArticleJsonLd,
+  PORTAL_METADATA,
+} from "@/lib/constants/seo.constants";
+import { ROUTES } from "@/lib/constants/routes";
+import { UI_COPY } from "@/lib/ui-copy";
+import {
+  MarketingPageHeader,
+  MarketingFeatureGrid,
+  MarketingDocsSection,
+  CtaBannerSection,
+  JsonLdScript,
+} from "@/features/marketing";
+import { MARKETING_DOCS_COPY } from "@/lib/ui-copy/marketing-docs";
 
 /**
  * @file apps/web/src/app/(marketing)/developers/page.tsx
@@ -10,109 +23,70 @@ import { Text, UIHeading } from "@devlab-portal/ui";
  * @module @devlab/portal-web/app/marketing/developers
  */
 
+const pageCopy = UI_COPY.MARKETING.PAGES.DEVELOPERS;
+
 export const metadata: Metadata = {
-  title: "Developer Integration & API Specifications | DevLab Portal",
-  description:
-    "Quickstart guides, SDK documentation, and endpoint references for integrating with DevLab Portal identity and token authority.",
+  title: pageCopy.META_TITLE,
+  description: pageCopy.META_DESCRIPTION,
   alternates: {
-    canonical: buildCanonicalUrl("/developers"),
+    canonical: buildCanonicalUrl(ROUTES.MARKETING_DEVELOPERS),
   },
   openGraph: {
-    title: "Developer Integration & API Specifications | DevLab Portal",
-    description:
-      "Quickstart guides, SDK documentation, and endpoint references for integrating with DevLab Portal identity and token authority.",
-    url: buildCanonicalUrl("/developers"),
+    title: pageCopy.META_TITLE,
+    description: pageCopy.META_DESCRIPTION,
+    url: buildCanonicalUrl(ROUTES.MARKETING_DEVELOPERS),
     siteName: PORTAL_METADATA.SITE_NAME,
     images: [{ url: PORTAL_METADATA.OG_IMAGE }],
   },
 };
 
 export default function DevelopersPage(): React.JSX.Element {
+  const cta = UI_COPY.MARKETING.CTA_VARIANTS.DEVELOPERS;
+  const crumbs = UI_COPY.MARKETING.PAGES.BREADCRUMB;
+
   return (
-    <div style={{ paddingTop: "2rem" }}>
-      <section className="portal-mkt-container">
-        <div className="portal-mkt-section-header" style={{ marginBottom: "2rem" }}>
-          <div className="portal-mkt-badge-pill">
-            <Sparkles size={14} />
-            <span>Developer Ecosystem</span>
-          </div>
-          <UIHeading as="h1" className="portal-mkt-section-title">
-            Developer Integration & SDK Architecture
-          </UIHeading>
-          <Text className="portal-mkt-section-sub">
-            Integrate downstream apps, AI agent swarms, and background workers with single sign-on
-            and token validation.
-          </Text>
-        </div>
-      </section>
-
-      <section className="portal-mkt-section portal-mkt-section--bordered">
-        <div className="portal-mkt-container">
-          <div className="portal-mkt-grid-3">
-            <div className="portal-mkt-card">
-              <div className="portal-mkt-card-header">
-                <div className="portal-mkt-card-icon">
-                  <Code2 size={20} />
-                </div>
-                <span className="portal-mkt-brand-badge">NPM Package</span>
-              </div>
-              <UIHeading as="h3" className="portal-mkt-card-title">
-                @yuva-devlab/auth-client
-              </UIHeading>
-              <Text className="portal-mkt-card-desc">
-                High-performance universal client library for Node.js, Next.js, and edge workers
-                with automatic token refresh.
-              </Text>
-              <div className="portal-mkt-card-tags">
-                <span className="portal-mkt-card-tag">TypeScript</span>
-                <span className="portal-mkt-card-tag">Edge Compatible</span>
-              </div>
-            </div>
-
-            <div className="portal-mkt-card">
-              <div className="portal-mkt-card-header">
-                <div className="portal-mkt-card-icon">
-                  <Terminal size={20} />
-                </div>
-                <span className="portal-mkt-brand-badge">Prefixed Keys</span>
-              </div>
-              <UIHeading as="h3" className="portal-mkt-card-title">
-                Cryptographic API Keys
-              </UIHeading>
-              <Text className="portal-mkt-card-desc">
-                Scoped machine-to-machine tokens with deterministic prefixes (dl_live_ and dl_test_)
-                and sha256 checksums.
-              </Text>
-              <div className="portal-mkt-card-tags">
-                <span className="portal-mkt-card-tag">Scoped Permissions</span>
-                <span className="portal-mkt-card-tag">Instant Revocation</span>
-              </div>
-            </div>
-
-            <div className="portal-mkt-card">
-              <div className="portal-mkt-card-header">
-                <div className="portal-mkt-card-icon">
-                  <Cpu size={20} />
-                </div>
-                <span className="portal-mkt-brand-badge">Micro-Frontend</span>
-              </div>
-              <UIHeading as="h3" className="portal-mkt-card-title">
-                Unified Single Sign-On
-              </UIHeading>
-              <Text className="portal-mkt-card-desc">
-                Cross-application session propagation via standard HTTP-only secure cookie exchanges
-                and OIDC redirects.
-              </Text>
-              <div className="portal-mkt-card-tags">
-                <span className="portal-mkt-card-tag">Zero Session Desync</span>
-                <span className="portal-mkt-card-tag">Sub-Domain SSO</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <CtaBannerSection />
+    <div className="portal-mkt-page-top">
+      <JsonLdScript
+        data={[
+          getBreadcrumbJsonLd([
+            { name: crumbs.HOME, path: ROUTES.HOME },
+            { name: crumbs.DEVELOPERS, path: ROUTES.MARKETING_DEVELOPERS },
+          ]),
+          getTechArticleJsonLd({
+            headline: pageCopy.ARTICLE_HEADLINE,
+            description: pageCopy.META_DESCRIPTION,
+            path: ROUTES.MARKETING_DEVELOPERS,
+          }),
+        ]}
+      />
+      <MarketingPageHeader
+        badge={pageCopy.BADGE}
+        badgeIcon={<Sparkles size={14} />}
+        title={pageCopy.TITLE}
+        subtitle={pageCopy.SUBTITLE}
+      />
+      <MarketingFeatureGrid items={pageCopy.ITEMS} cardHeadingAs="h2" />
+      <MarketingDocsSection
+        sectionTitle={MARKETING_DOCS_COPY.DEVELOPERS.QUICKSTART_TITLE}
+        sectionSubtitle={MARKETING_DOCS_COPY.DEVELOPERS.QUICKSTART_SUB}
+        snippets={MARKETING_DOCS_COPY.DEVELOPERS.SNIPPETS}
+      />
+      <MarketingDocsSection
+        sectionTitle={MARKETING_DOCS_COPY.DEVELOPERS.TROUBLESHOOTING_TITLE}
+        sectionSubtitle={MARKETING_DOCS_COPY.DEVELOPERS.TROUBLESHOOTING_SUB}
+        table={MARKETING_DOCS_COPY.DEVELOPERS.TROUBLESHOOTING_TABLE}
+      />
+      <CtaBannerSection
+        title={cta.TITLE}
+        subtitle={cta.SUBTITLE}
+        primaryAction={{
+          label: cta.PRIMARY_LABEL,
+          signedInLabel: cta.PRIMARY_SIGNED_IN_LABEL,
+          href: ROUTES.LOGIN,
+          authAware: true,
+        }}
+        secondaryAction={{ label: cta.SECONDARY_LABEL, href: ROUTES.MARKETING_SECURITY }}
+      />
     </div>
   );
 }

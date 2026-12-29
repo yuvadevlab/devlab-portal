@@ -11,4 +11,18 @@ export { EcosystemFleetSection } from "./EcosystemFleetSection";
 export { ArchitectureSection } from "./ArchitectureSection";
 export { WorkflowSection } from "./WorkflowSection";
 export { FaqSection } from "./FaqSection";
-export { CtaBannerSection } from "./CtaBannerSection";
+export {
+  CtaBannerSection,
+  type CtaBannerSectionProps,
+  type CtaBannerAction,
+} from "./CtaBannerSection";
+export { PortalAccessButton, type PortalAccessButtonProps } from "./PortalAccessButton";
+export { MarketingPageHeader, type MarketingPageHeaderProps } from "./MarketingPageHeader";
+export { MarketingFeatureGrid, type MarketingFeatureGridProps } from "./MarketingFeatureGrid";
+export { JsonLdScript, type JsonLdScriptProps } from "./JsonLdScript";
+export {
+  MarketingDocsSection,
+  type MarketingDocsSectionProps,
+  type DocCodeSnippet,
+  type DocTableRow,
+} from "./MarketingDocsSection";

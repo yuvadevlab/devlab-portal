@@ -1,8 +1,21 @@
 import type { Metadata } from "next";
-import { KeyRound, Zap, ShieldCheck } from "lucide-react";
-import { buildCanonicalUrl, PORTAL_METADATA } from "@/lib/constants/seo.constants";
-import { ArchitectureSection, WorkflowSection, CtaBannerSection } from "@/features/marketing";
-import { Text, UIHeading } from "@devlab-portal/ui";
+import {
+  buildCanonicalUrl,
+  getBreadcrumbJsonLd,
+  getTechArticleJsonLd,
+  PORTAL_METADATA,
+} from "@/lib/constants/seo.constants";
+import { ROUTES } from "@/lib/constants/routes";
+import { UI_COPY } from "@/lib/ui-copy";
+import {
+  ArchitectureSection,
+  WorkflowSection,
+  MarketingFeatureGrid,
+  MarketingDocsSection,
+  CtaBannerSection,
+  JsonLdScript,
+} from "@/features/marketing";
+import { MARKETING_DOCS_COPY } from "@/lib/ui-copy/marketing-docs";
 
 /**
  * @file apps/web/src/app/(marketing)/architecture/page.tsx
@@ -10,91 +23,61 @@ import { Text, UIHeading } from "@devlab-portal/ui";
  * @module @devlab/portal-web/app/marketing/architecture
  */
 
+const pageCopy = UI_COPY.MARKETING.PAGES.ARCHITECTURE;
+
 export const metadata: Metadata = {
-  title: "Security Architecture & OIDC Specifications | DevLab Portal",
-  description:
-    "Comprehensive guide to DevLab Portal's RS256 asymmetric cryptographic tokens, JWKS discovery, and sub-millisecond Redis revocation.",
+  title: pageCopy.META_TITLE,
+  description: pageCopy.META_DESCRIPTION,
   alternates: {
-    canonical: buildCanonicalUrl("/architecture"),
+    canonical: buildCanonicalUrl(ROUTES.MARKETING_ARCHITECTURE),
   },
   openGraph: {
-    title: "Security Architecture & OIDC Specifications | DevLab Portal",
-    description:
-      "Comprehensive guide to DevLab Portal's RS256 asymmetric cryptographic tokens, JWKS discovery, and sub-millisecond Redis revocation.",
-    url: buildCanonicalUrl("/architecture"),
+    title: pageCopy.META_TITLE,
+    description: pageCopy.META_DESCRIPTION,
+    url: buildCanonicalUrl(ROUTES.MARKETING_ARCHITECTURE),
     siteName: PORTAL_METADATA.SITE_NAME,
     images: [{ url: PORTAL_METADATA.OG_IMAGE }],
   },
 };
 
 export default function ArchitecturePage(): React.JSX.Element {
+  const cta = UI_COPY.MARKETING.CTA_VARIANTS.ARCHITECTURE;
+  const crumbs = UI_COPY.MARKETING.PAGES.BREADCRUMB;
+
   return (
-    <div style={{ paddingTop: "2rem" }}>
+    <div className="portal-mkt-page-top">
+      <JsonLdScript
+        data={[
+          getBreadcrumbJsonLd([
+            { name: crumbs.HOME, path: ROUTES.HOME },
+            { name: crumbs.ARCHITECTURE, path: ROUTES.MARKETING_ARCHITECTURE },
+          ]),
+          getTechArticleJsonLd({
+            headline: pageCopy.ARTICLE_HEADLINE,
+            description: pageCopy.META_DESCRIPTION,
+            path: ROUTES.MARKETING_ARCHITECTURE,
+          }),
+        ]}
+      />
       <ArchitectureSection />
       <WorkflowSection />
-
-      <section className="portal-mkt-section portal-mkt-section--bordered">
-        <div className="portal-mkt-container">
-          <div className="portal-mkt-section-header">
-            <UIHeading as="h2" className="portal-mkt-section-title">
-              Cryptographic Protocol Specifications
-            </UIHeading>
-            <Text className="portal-mkt-section-sub">
-              Deterministic standards guaranteeing zero-trust validation across micro-frontends
-              without shared secrets.
-            </Text>
-          </div>
-
-          <div className="portal-mkt-grid-3">
-            <div className="portal-mkt-card">
-              <div className="portal-mkt-card-header">
-                <div className="portal-mkt-card-icon">
-                  <KeyRound size={20} />
-                </div>
-              </div>
-              <UIHeading as="h3" className="portal-mkt-card-title">
-                OIDC & JWKS Authority
-              </UIHeading>
-              <Text className="portal-mkt-card-desc">
-                Public JSON Web Key Sets are exposed at /.well-known/jwks.json with 24-hour cache
-                headers and automatic KID rotation.
-              </Text>
-            </div>
-
-            <div className="portal-mkt-card">
-              <div className="portal-mkt-card-header">
-                <div className="portal-mkt-card-icon">
-                  <Zap size={20} />
-                </div>
-              </div>
-              <UIHeading as="h3" className="portal-mkt-card-title">
-                Sub-Millisecond Revocation
-              </UIHeading>
-              <Text className="portal-mkt-card-desc">
-                When an operator flags a compromise or triggers a kill-switch, a broadcast across
-                Redis PUB/SUB instantly purges the token across all edge clusters.
-              </Text>
-            </div>
-
-            <div className="portal-mkt-card">
-              <div className="portal-mkt-card-header">
-                <div className="portal-mkt-card-icon">
-                  <ShieldCheck size={20} />
-                </div>
-              </div>
-              <UIHeading as="h3" className="portal-mkt-card-title">
-                Multi-Tenant RBAC
-              </UIHeading>
-              <Text className="portal-mkt-card-desc">
-                Tenant separation is strictly enforced at database and middleware levels, preventing
-                privilege escalation between workspace boundaries.
-              </Text>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <CtaBannerSection />
+      <MarketingFeatureGrid
+        sectionTitle={pageCopy.SECTION_TITLE}
+        sectionSubtitle={pageCopy.SECTION_SUB}
+        items={pageCopy.ITEMS}
+        cardHeadingAs="h3"
+      />
+      <MarketingDocsSection
+        sectionTitle={MARKETING_DOCS_COPY.ARCHITECTURE.LIFECYCLE_TITLE}
+        sectionSubtitle={MARKETING_DOCS_COPY.ARCHITECTURE.LIFECYCLE_SUB}
+        table={MARKETING_DOCS_COPY.ARCHITECTURE.LIFECYCLE_TABLE}
+      />
+      <CtaBannerSection
+        title={cta.TITLE}
+        subtitle={cta.SUBTITLE}
+        primaryAction={{ label: cta.PRIMARY_LABEL, href: ROUTES.MARKETING_DEVELOPERS }}
+        secondaryAction={{ label: cta.SECONDARY_LABEL, href: ROUTES.MARKETING_ECOSYSTEM }}
+      />
     </div>
   );
 }

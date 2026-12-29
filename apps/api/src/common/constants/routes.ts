@@ -53,6 +53,10 @@ export const API_CONTROLLER_ROUTES = {
     BY_ID: ":id",
     STATUS_BY_ID: ":id/status",
   },
+  ACCESS_REQUESTS: {
+    BASE: "api/v1/access-requests",
+    BY_ID: ":id",
+  },
   SUPERVISOR: {
     BASE: "api/v1/supervisor",
     STATUS: "status",
