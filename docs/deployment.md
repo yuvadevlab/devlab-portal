@@ -1,7 +1,7 @@
 # DevLab Portal — Cloud Deployment & Infrastructure Runbook
 
 **Maintainer:** Yuva DevLab ([yuva.devlab@gmail.com](mailto:yuva.devlab@gmail.com))  
-**Stack:** Next.js 15 (Vercel), NestJS 11 (Google Cloud Run `asia-southeast1`), Neon PostgreSQL (`aws-ap-southeast-1`), Upstash Redis (`ap-southeast-1`), GCP Secret Manager
+**Stack:** Next.js 15 (Vercel `iad1`), NestJS 11 (Google Cloud Run `us-east1`), Neon PostgreSQL (`aws-us-east-1`), Upstash Redis (`us-east-1`), Infisical + GCP Secret Manager
 
 ---
 
@@ -10,12 +10,12 @@
 ```mermaid
 flowchart TD
     Client["User Browser / Consumer Services"]
-    Web["Portal Web (Vercel)<br/>dev: portal-dev-yuvadevlab.vercel.app<br/>prod: portal-yuvadevlab.vercel.app"]
-    API["Portal API (Cloud Run asia-southeast1)<br/>dev: devlab-portal-api-dev<br/>prod: devlab-portal-api"]
-    DB[("Neon Postgres (devlab-ecosystem)<br/>dev: br-ancient-term-a1xk3khi / devlab_portal<br/>prod: br-floral-sea-a1xl0enm / devlab_portal")]
-    Redis[("Upstash Redis (devlab-redis)<br/>dev: dev:portal:<br/>prod: prod:portal:")]
-    Secret["GCP Secret Manager<br/>dev: devlab-portal-jwt-private-key-dev<br/>prod: devlab-portal-jwt-private-key-prod"]
-    Consumers["Deployed Consumers<br/>FinAI (fin-ai) & AI Studio (ai-studio)"]
+    Web["Portal Web (Vercel)<br/>staging: portal-staging-yuvadevlab.vercel.app<br/>prod: portal-yuvadevlab.vercel.app"]
+    API["Portal API (Cloud Run us-east1)<br/>staging: devlab-portal-api-staging<br/>prod: devlab-portal-api"]
+    DB[("Neon Postgres (devlab-us-east)<br/>staging: br-red-smoke-bm4g7al5 / devlab_portal<br/>prod: br-broad-boat-bmwd5vjt / devlab_portal")]
+    Redis[("Upstash Redis (us-east-1)<br/>staging: staging:portal:<br/>prod: prod:portal:")]
+    Secret["Infisical + GCP Secret Manager<br/>staging: devlab-portal-jwt-private-key-staging<br/>prod: devlab-portal-jwt-private-key-prod"]
+    Consumers["Deployed Consumers<br/>FinAI (fin-ai), AI Studio (ai-studio) & QuantAI (quant-ai)"]
 
     Client -->|HTTPS| Web
     Web -->|REST / GraphQL / WS| API
@@ -29,13 +29,13 @@ flowchart TD
 
 ## 2. Environment Matrix
 
-| Component                          | Dev (`dev` branch)                                      | Production (`main` branch)                          |
-| ---------------------------------- | ------------------------------------------------------- | --------------------------------------------------- |
-| **Portal Web (Vercel)**            | `https://portal-dev-yuvadevlab.vercel.app`              | `https://portal-yuvadevlab.vercel.app`              |
-| **Portal API (Cloud Run)**         | `https://devlab-portal-api-dev-3vk6wlo5vq-as.a.run.app` | `https://devlab-portal-api-3vk6wlo5vq-as.a.run.app` |
-| **Neon DB (`devlab-ecosystem`)**   | Branch `development` (`devlab_portal`)                  | Branch `production` (`devlab_portal`)               |
-| **Upstash Redis (`devlab-redis`)** | `REDIS_KEY_PREFIX=dev:portal:`                          | `REDIS_KEY_PREFIX=prod:portal:`                     |
-| **RSA Signing Key Secret**         | `devlab-portal-jwt-private-key-dev:latest`              | `devlab-portal-jwt-private-key-prod:latest`         |
+| Component                       | Staging (`main` auto-deploy)                                      | Production (`promote-*` manual)                           |
+| ------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------- |
+| **Portal Web (Vercel)**         | `https://portal-staging-yuvadevlab.vercel.app`                    | `https://portal-yuvadevlab.vercel.app`                    |
+| **Portal API (Cloud Run)**      | `https://devlab-portal-api-staging-293436328335.us-east1.run.app` | `https://devlab-portal-api-293436328335.us-east1.run.app` |
+| **Neon DB (`devlab-us-east`)**  | Branch `staging` (`devlab_portal`)                                | Branch `production` (`devlab_portal`)                     |
+| **Upstash Redis (`us-east-1`)** | `REDIS_KEY_PREFIX=staging:portal:`                                | `REDIS_KEY_PREFIX=prod:portal:`                           |
+| **RSA Signing Key Secret**      | `devlab-portal-jwt-private-key-staging:latest`                    | `devlab-portal-jwt-private-key-prod:latest`               |
 
 ---
 
