@@ -37,10 +37,6 @@ export const metadata: Metadata = {
   publisher: UI_COPY.COMMON.METADATA.AUTHOR,
   keywords: [...UI_COPY.COMMON.METADATA.KEYWORDS],
   manifest: "/manifest.webmanifest",
-  icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
-    apple: [{ url: "/apple-icon", type: "image/png" }],
-  },
   openGraph: {
     type: "website",
     locale: "en_US",
