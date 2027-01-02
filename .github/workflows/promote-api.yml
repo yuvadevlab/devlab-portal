@@ -9,6 +9,11 @@ on:
         required: false
         type: string
         default: latest
+      allow_destructive:
+        description: "Explicit override to permit DROP/TRUNCATE/broad DELETE SQL migrations"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -27,6 +32,7 @@ jobs:
       infisical-project-slug: devlab-portal-5i-ln
       infisical-env-slug: prod
       infisical-secret-path: /api
+      allow-destructive: ${{ inputs.allow_destructive || false }}
     secrets: inherit
 
   promote-prod:
