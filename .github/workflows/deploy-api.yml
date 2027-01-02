@@ -15,6 +15,12 @@ on:
       - "pnpm-workspace.yaml"
       - ".github/workflows/deploy-api.yml"
   workflow_dispatch:
+    inputs:
+      allow_destructive:
+        description: "Explicit override to permit DROP/TRUNCATE/broad DELETE SQL migrations"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -50,6 +56,7 @@ jobs:
       infisical-project-slug: devlab-portal-5i-ln
       infisical-env-slug: staging
       infisical-secret-path: /api
+      allow-destructive: ${{ inputs.allow_destructive || false }}
     secrets: inherit
 
   deploy-staging:
