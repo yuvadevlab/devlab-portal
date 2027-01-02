@@ -25,7 +25,6 @@ export interface RegisteredApp {
   name: string;
   slug: string;
   description?: string;
-  iconUrl?: string;
   themeColor?: string;
   originUrl: string;
   apiUrl?: string;
@@ -54,7 +53,6 @@ export interface CreateAppPayload {
   slug?: string;
   description?: string;
   themeColor?: string;
-  iconUrl?: string;
   maintenanceNote?: string;
   originUrl: string;
   apiUrl?: string;
@@ -75,7 +73,6 @@ export interface UpdateAppSettingsPayload {
   name?: string;
   slug?: string;
   description?: string;
-  iconUrl?: string;
   themeColor?: string;
   originUrl?: string;
   apiUrl?: string;

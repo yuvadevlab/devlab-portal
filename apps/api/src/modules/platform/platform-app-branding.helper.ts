@@ -85,16 +85,3 @@ export function resolveBrandColorTokens(rawColor?: string | null): {
 
   return null;
 }
-
-/** Sanitizes an application icon URL, permitting only HTTPS URLs or root-relative paths. */
-export function sanitizeIconUrl(rawUrl?: string | null): string | null {
-  if (!rawUrl) return null;
-  const trimmed = rawUrl.trim();
-  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return trimmed;
-  try {
-    const parsed = new URL(trimmed);
-    return parsed.protocol === "https:" ? parsed.toString() : null;
-  } catch {
-    return null;
-  }
-}

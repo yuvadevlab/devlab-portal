@@ -6,7 +6,7 @@ Accepted (Implemented & Deployed)
 
 ## Context
 
-Downstream services such as **DevLab AI Studio** (`ai-studio`) and **FinAI** (`fin-ai`) require high-throughput programmatic M2M authentication (`dlk_*` keys). Storing plaintext keys in PostgreSQL poses leak risks, and compromised keys must be revocable immediately.
+Downstream services such as **DevLab AI Studio** (`ai-studio`), **FinAI** (`fin-ai`), and **QuantAI** (`quant-ai`) require high-throughput programmatic M2M authentication (`dlk_*` keys). Storing plaintext keys in PostgreSQL poses leak risks, and compromised keys must be revocable immediately.
 
 ## Decision
 

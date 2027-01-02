@@ -38,8 +38,6 @@ export const APPS_DRAWER_COPY = {
   REMOVE_CALLBACK_ARIA: "Remove callback URL",
   THEME_COLOR_LABEL: "Theme color",
   THEME_COLOR_PLACEHOLDER: "#37b976",
-  ICON_URL_LABEL: "Icon URL / Key",
-  ICON_URL_PLACEHOLDER: "/icons/app.svg",
   NOTE_LABEL: "Maintenance Note",
   NOTE_PLACEHOLDER: "Optional banner note displayed when inactive or in maintenance",
   SAVE_BTN: "Save changes",
@@ -87,8 +85,6 @@ export const APPS_WIZARD_COPY = {
     CALLBACK_PLACEHOLDER: "http://localhost:3003/api/auth/callback",
     THEME_COLOR: "Theme color",
     THEME_COLOR_PLACEHOLDER: "#37b976",
-    ICON_URL: "Icon URL (optional)",
-    ICON_URL_PLACEHOLDER: "https://app.example.com/favicon.ico",
     MAINTENANCE_NOTE: "Maintenance Note",
     MAINTENANCE_NOTE_PLACEHOLDER: "Optional operational banner note when inactive or maintenance",
     MAINTENANCE_NOTE_HINT:

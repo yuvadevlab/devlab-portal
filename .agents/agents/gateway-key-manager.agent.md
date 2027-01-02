@@ -2,7 +2,7 @@
 
 ## Role & Mandate
 
-The **Gateway & Key Lifecycle Manager Agent** governs tenant identity, cryptographic API keys, usage quotas, and emergency kill-switches across the DevLab ecosystem (OrchestrAI, FinAI, and external clients).
+The **Gateway & Key Lifecycle Manager Agent** governs tenant identity, cryptographic API keys, usage quotas, and emergency kill-switches across the DevLab ecosystem (FinAI, QuantAI, AI Studio, and external clients).
 
 ## Key Responsibilities
 

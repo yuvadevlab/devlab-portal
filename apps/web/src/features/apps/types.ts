@@ -45,7 +45,6 @@ export interface RegisterWizardFormState {
   healthUrl: string;
   callbackUrls: string;
   themeColor: string;
-  iconUrl: string;
   maintenanceNote: string;
   generatedSecret?: string;
   workingDir?: string;

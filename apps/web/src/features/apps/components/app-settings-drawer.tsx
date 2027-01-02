@@ -55,7 +55,6 @@ export const AppSettingsDrawer: React.FC<AppSettingsDrawerProps> = ({
   const [healthUrl, setHealthUrl] = useState("");
   const [callbacks, setCallbacks] = useState<string[]>([]);
   const [themeColor, setThemeColor] = useState("");
-  const [iconUrl, setIconUrl] = useState("");
   const [maintenanceNote, setMaintenanceNote] = useState("");
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -78,7 +77,6 @@ export const AppSettingsDrawer: React.FC<AppSettingsDrawerProps> = ({
       setHealthUrl(app.healthUrl || "");
       setCallbacks(app.callbackUrls || []);
       setThemeColor(app.themeColor || "");
-      setIconUrl(app.iconUrl || "");
       setMaintenanceNote(app.maintenanceNote || "");
       setSavedSuccess(false);
     }
@@ -111,7 +109,6 @@ export const AppSettingsDrawer: React.FC<AppSettingsDrawerProps> = ({
         healthUrl: healthUrl.trim() || undefined,
         callbackUrls: filteredCallbacks,
         themeColor: themeColor.trim() || undefined,
-        iconUrl: iconUrl.trim() || undefined,
         maintenanceNote: maintenanceNote.trim() || undefined,
       });
       setSavedSuccess(true);
@@ -216,10 +213,8 @@ export const AppSettingsDrawer: React.FC<AppSettingsDrawerProps> = ({
             <div className="app-drawer-section-label">{UI_COPY.APPS.DRAWER.SECTION_BRANDING}</div>
             <SettingsAdvancedSection
               themeColor={themeColor}
-              iconUrl={iconUrl}
               maintenanceNote={maintenanceNote}
               onChangeThemeColor={setThemeColor}
-              onChangeIconUrl={setIconUrl}
               onChangeMaintenanceNote={setMaintenanceNote}
             />
           </div>

@@ -25,9 +25,6 @@ export class RegisteredAppType {
   description?: string;
 
   @Field({ nullable: true })
-  iconUrl?: string;
-
-  @Field({ nullable: true })
   themeColor?: string;
 
   @Field()

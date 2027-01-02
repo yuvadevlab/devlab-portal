@@ -11,7 +11,7 @@ Covers `/login`, `/forgot-password`, `/reset-password`, and all `/auth/*` + `/oa
 ### User Perspective (Product & UX)
 
 - **Route:** `/login` (with optional SSO query parameters such as `client_id`, `redirect_uri`, `state`, `code_challenge`, `code_challenge_method`, `prompt=login`).
-- **Target Personas:** End users, developers, operators, and admins signing into Portal directly or arriving from a downstream app (`fin-ai`, `ai-studio`).
+- **Target Personas:** End users, developers, operators, and admins signing into Portal directly or arriving from a downstream app (`fin-ai`, `quant-ai`, `ai-studio`).
 - **User Journey:**
   1. **Direct Login:** User enters email and password in `LoginForm` and clicks **Sign In**. On success, Portal stores the session cookie/token and redirects to `/apps`.
   2. **SSO Handoff (`SsoHandoffCard`):** When redirected from a client app (e.g., `fin-ai` on `:3003` or `ai-studio` on `:3002`), the page displays the requesting application's branding (resolved via `GET /api/v1/platform/apps/:appId/branding`).

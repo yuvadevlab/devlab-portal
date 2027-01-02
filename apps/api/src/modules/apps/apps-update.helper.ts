@@ -19,7 +19,6 @@ export function buildAppUpdateData(
     name: dto.name ?? app.name,
     slug: dto.slug ?? app.slug,
     description: dto.description !== undefined ? dto.description : app.description,
-    iconUrl: dto.iconUrl !== undefined ? dto.iconUrl : app.iconUrl,
     originUrl: dto.originUrl ?? app.originUrl,
     apiUrl: dto.apiUrl !== undefined ? dto.apiUrl : app.apiUrl,
     callbackUrls: dto.callbackUrls ?? app.callbackUrls,
