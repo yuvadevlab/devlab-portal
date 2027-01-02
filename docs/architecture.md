@@ -10,18 +10,20 @@
 **DevLab Portal** is the centralized Identity Provider (IdP), OIDC/JWKS authority, multi-tenant RBAC manager, and M2M API key control plane for the deployed Yuva DevLab ecosystem:
 
 - **FinAI (`fin-ai`)** — AI Financial Intelligence platform (`Web :3003` / `API :4003`)
+- **QuantAI (`quant-ai`)** — Indian Market Research & Strategy Lab (`Web :3004` / `API :4004` / `Engine :8004`)
 - **DevLab AI Studio (`ai-studio`)** — Central AI Gateway & Agent Control Plane (`Web :3002` / `API :4002` / `Gateway :8002`)
 
 ---
 
 ## 2. Service & Port Matrix
 
-| Component                    | Local Port                  | Dev URL                                                 | Production URL                                      |
-| ---------------------------- | --------------------------- | ------------------------------------------------------- | --------------------------------------------------- |
-| **Portal Web (`apps/web`)**  | `:3001`                     | https://portal-dev-yuvadevlab.vercel.app                | https://portal-yuvadevlab.vercel.app                |
-| **Portal API (`apps/api`)**  | `:4001`                     | `https://devlab-portal-api-dev-3vk6wlo5vq-as.a.run.app` | `https://devlab-portal-api-3vk6wlo5vq-as.a.run.app` |
-| **FinAI Web / API**          | `:3003` / `:4003`           | https://fin-ai-dev-yuvadevlab.vercel.app                | https://fin-ai-yuvadevlab.vercel.app                |
-| **AI Studio Web / API / GW** | `:3002` / `:4002` / `:8002` | https://ai-studio-dev-yuvadevlab.vercel.app             | https://ai-studio-yuvadevlab.vercel.app             |
+| Component                    | Local Port                  | Staging URL                                                 | Production URL                                      |
+| ---------------------------- | --------------------------- | ----------------------------------------------------------- | --------------------------------------------------- |
+| **Portal Web (`apps/web`)**  | `:3001`                     | https://portal-staging-yuvadevlab.vercel.app                | https://portal-yuvadevlab.vercel.app                |
+| **Portal API (`apps/api`)**  | `:4001`                     | `https://devlab-portal-api-staging-3vk6wlo5vq-ue.a.run.app` | `https://devlab-portal-api-3vk6wlo5vq-ue.a.run.app` |
+| **FinAI Web / API**          | `:3003` / `:4003`           | https://fin-ai-staging-yuvadevlab.vercel.app                | https://fin-ai-yuvadevlab.vercel.app                |
+| **QuantAI Web / API / Eng**  | `:3004` / `:4004` / `:8004` | https://quant-ai-staging-yuvadevlab.vercel.app              | https://quant-ai-yuvadevlab.vercel.app              |
+| **AI Studio Web / API / GW** | `:3002` / `:4002` / `:8002` | https://ai-studio-staging-yuvadevlab.vercel.app             | https://ai-studio-yuvadevlab.vercel.app             |
 
 ---
 
@@ -48,6 +50,7 @@
 | Consumer        | Direction     | Mechanism         | Endpoint / Claim                                                                               | Purpose                                                                               |
 | --------------- | ------------- | ----------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | **`fin-ai`**    | Inbound       | OIDC / JWKS + SSO | `GET /.well-known/jwks.json`, `/login?app=fin-ai`                                              | Verifies user sessions (`apps` includes `fin-ai`) and tenant context.                 |
+| **`quant-ai`**  | Inbound       | OIDC / JWKS + SSO | `GET /.well-known/jwks.json`, `/login?app=quant-ai`                                            | Verifies user sessions (`apps` includes `quant-ai`) and tenant context.               |
 | **`ai-studio`** | Bidirectional | JWKS + M2M + Sync | `GET /.well-known/jwks.json`, `GET /api/v1/api-keys/validate`, `POST /api/v1/apps/sync-portal` | Validates user JWTs (`ai-studio`), `dlk_*` M2M keys, and receives app registry syncs. |
 
 ---

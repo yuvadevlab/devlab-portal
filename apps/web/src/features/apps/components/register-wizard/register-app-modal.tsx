@@ -48,7 +48,6 @@ const INITIAL_FORM: RegisterWizardFormState = {
   healthUrl: "",
   callbackUrls: "",
   themeColor: "",
-  iconUrl: "",
   maintenanceNote: "",
   workingDir: "",
   devCommand: "",

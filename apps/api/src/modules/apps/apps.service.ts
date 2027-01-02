@@ -116,7 +116,6 @@ export class AppsService {
         name: dto.name,
         slug,
         description: dto.description ?? null,
-        iconUrl: dto.iconUrl ?? null,
         themeColor: dto.themeColor?.trim() || null,
         originUrl: dto.originUrl,
         apiUrl: dto.apiUrl ?? null,

@@ -4,7 +4,7 @@ export interface AppBrandingPayload {
   readonly appId: string;
   readonly slug: string;
   readonly name: string;
-  readonly iconUrl: string | null;
+  readonly originUrl: string;
   readonly themeColor: string | null;
   readonly primaryColor: string | null;
   readonly primaryForeground: string | null;

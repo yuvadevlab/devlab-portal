@@ -110,7 +110,6 @@ export const AppCard: React.FC<AppCardProps> = ({
         <AppAvatar
           name={app.name}
           originUrl={app.originUrl}
-          iconUrl={app.iconUrl}
           themeColor={app.themeColor}
           className="app-icon"
         />

@@ -20,32 +20,17 @@ interface WizardStepBrandingProps {
 export const WizardStepBranding: React.FC<WizardStepBrandingProps> = ({ form, onChange }) => {
   return (
     <div className="wizard-step-container">
-      <div className="form-grid-2">
-        <div className="form-field-group">
-          <Label htmlFor="app-theme-color" className="form-field-label">
-            {UI_COPY.APPS.WIZARD.FIELDS.THEME_COLOR}
-          </Label>
-          <Input
-            id="app-theme-color"
-            value={form.themeColor}
-            onChange={(e) => onChange({ themeColor: e.target.value })}
-            placeholder={UI_COPY.APPS.WIZARD.FIELDS.THEME_COLOR_PLACEHOLDER}
-            className="form-field-input-mono"
-          />
-        </div>
-
-        <div className="form-field-group">
-          <Label htmlFor="app-icon-url" className="form-field-label">
-            {UI_COPY.APPS.WIZARD.FIELDS.ICON_URL}
-          </Label>
-          <Input
-            id="app-icon-url"
-            value={form.iconUrl}
-            onChange={(e) => onChange({ iconUrl: e.target.value })}
-            placeholder={UI_COPY.APPS.WIZARD.FIELDS.ICON_URL_PLACEHOLDER}
-            className="form-field-input-mono"
-          />
-        </div>
+      <div className="form-field-group">
+        <Label htmlFor="app-theme-color" className="form-field-label">
+          {UI_COPY.APPS.WIZARD.FIELDS.THEME_COLOR}
+        </Label>
+        <Input
+          id="app-theme-color"
+          value={form.themeColor}
+          onChange={(e) => onChange({ themeColor: e.target.value })}
+          placeholder={UI_COPY.APPS.WIZARD.FIELDS.THEME_COLOR_PLACEHOLDER}
+          className="form-field-input-mono"
+        />
       </div>
 
       <div className="form-field-group">

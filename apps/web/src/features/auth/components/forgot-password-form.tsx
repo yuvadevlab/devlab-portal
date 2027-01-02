@@ -71,7 +71,7 @@ export function ForgotPasswordForm({
       logo={
         <AuthBrandLogo
           targetAppName={initialBranding?.name}
-          iconUrl={initialBranding?.iconUrl}
+          originUrl={initialBranding?.originUrl}
           showSsoBadge={Boolean(initialBranding)}
         />
       }

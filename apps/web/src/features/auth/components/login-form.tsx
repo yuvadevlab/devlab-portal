@@ -219,7 +219,7 @@ export function LoginForm({
     () => (
       <AuthBrandLogo
         targetAppName={resolvedAppName}
-        iconUrl={initialBranding?.iconUrl}
+        originUrl={initialBranding?.originUrl}
         showSsoBadge={Boolean(appParam || initialBranding)}
       />
     ),

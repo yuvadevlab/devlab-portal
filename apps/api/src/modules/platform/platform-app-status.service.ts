@@ -7,7 +7,7 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
 import { Logger } from "@yuva-devlab/logger";
-import { resolveBrandColorTokens, sanitizeIconUrl } from "./platform-app-branding.helper";
+import { resolveBrandColorTokens } from "./platform-app-branding.helper";
 
 /**
  * UUID validation regex for PostgreSQL UUID columns.
@@ -33,7 +33,7 @@ export interface AppBrandingResponse {
   readonly appId: string;
   readonly slug: string;
   readonly name: string;
-  readonly iconUrl: string | null;
+  readonly originUrl: string;
   readonly themeColor: string | null;
   readonly primaryColor: string | null;
   readonly primaryForeground: string | null;
@@ -112,7 +112,7 @@ export class PlatformAppStatusService {
       appId: app.appId,
       slug: app.slug,
       name: app.name,
-      iconUrl: sanitizeIconUrl(app.iconUrl),
+      originUrl: app.originUrl,
       themeColor: app.themeColor,
       primaryColor: tokens?.primaryColor ?? null,
       primaryForeground: tokens?.primaryForeground ?? null,

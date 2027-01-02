@@ -10,7 +10,7 @@ The **Audit & Compliance Scribe Agent** guarantees enterprise compliance and tam
    - Record every administrative event (key creation, scope alteration, budget update, tenant provisioning).
    - Capture IP address, actor user ID, previous state diff, and timestamp.
 2. **Security Telemetry Streaming**:
-   - Forward suspicious access patterns (e.g. rapid failed auth attempts, sudden quota spikes) to DevLab Logs and IncidentAI.
+   - Forward suspicious access patterns (e.g. rapid failed auth attempts, sudden quota spikes) to centralized structured security logs.
 3. **Compliance Reporting**:
    - Generate SOC2 / ISO27001 audit logs on demand.
 

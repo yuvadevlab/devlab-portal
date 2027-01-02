@@ -30,7 +30,6 @@ export function buildCreateAppPayload(form: RegisterWizardFormState): CreateAppP
     callbackUrls: callbacks.length > 0 ? callbacks : [form.originUrl.trim()],
     environment: form.environment,
     themeColor: form.themeColor.trim() || undefined,
-    iconUrl: form.iconUrl.trim() || undefined,
     maintenanceNote: form.maintenanceNote.trim() || undefined,
     ...(FEATURE_FLAGS.ENABLE_LOCAL_SUPERVISOR
       ? {

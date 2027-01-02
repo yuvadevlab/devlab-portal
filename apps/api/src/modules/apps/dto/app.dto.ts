@@ -49,11 +49,6 @@ export class CreateAppDto {
   @Field({ nullable: true })
   @IsString()
   @IsOptional()
-  iconUrl?: string;
-
-  @Field({ nullable: true })
-  @IsString()
-  @IsOptional()
   themeColor?: string;
 
   @Field()
@@ -138,11 +133,6 @@ export class UpdateAppSettingsDto {
   @IsString()
   @IsOptional()
   slug?: string;
-
-  @Field({ nullable: true })
-  @IsString()
-  @IsOptional()
-  iconUrl?: string;
 
   @Field({ nullable: true })
   @IsString()

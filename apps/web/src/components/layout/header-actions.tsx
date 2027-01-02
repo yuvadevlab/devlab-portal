@@ -96,7 +96,6 @@ export const HeaderActions: React.FC<HeaderActionsProps> = ({
                     <AppAvatar
                       name={app.name}
                       originUrl={app.originUrl}
-                      iconUrl={app.iconUrl}
                       themeColor={app.themeColor}
                       className="ecosystem-icon-wrapper"
                     />

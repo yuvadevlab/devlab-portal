@@ -2,7 +2,7 @@
 
 /**
  * @file apps/web/src/components/layout/app-avatar.tsx
- * @description Renders a registered application's favicon (or explicit image URL) only after verifying it loads, falling back to monogram initials.
+ * @description Renders a registered application's favicon from `{originUrl}/favicon.ico` only after verifying it loads, falling back to monogram initials.
  * @module @devlab/portal-web/components/layout
  */
 
@@ -11,10 +11,8 @@ import React, { useEffect, useMemo, useState } from "react";
 export interface AppAvatarProps {
   /** Human-readable application name used for alt text and monogram initials */
   name: string;
-  /** Application origin URL used to derive `/favicon.ico` when no explicit image URL is set */
+  /** Application origin URL used to derive `/favicon.ico` */
   originUrl?: string | null;
-  /** Optional explicit image URL (`https://...` or `/...`); legacy icon keys are ignored */
-  iconUrl?: string | null;
   /** Optional theme accent color applied to `--app-color` */
   themeColor?: string | null;
   /** Outer wrapper class (e.g. `app-icon` or `ecosystem-icon-wrapper`) */
@@ -45,17 +43,9 @@ function getAppInitials(name: string): string {
 }
 
 /**
- * Resolves the best image candidate from an explicit image URL or `{originUrl}/favicon.ico`.
+ * Resolves the favicon URL from `{originUrl}/favicon.ico`.
  */
-function resolveFaviconCandidate(
-  iconUrl?: string | null,
-  originUrl?: string | null,
-): string | null {
-  const explicit = iconUrl?.trim();
-  if (explicit && (HTTP_URL_PATTERN.test(explicit) || explicit.startsWith("/"))) {
-    return explicit;
-  }
-
+function resolveFaviconCandidate(originUrl?: string | null): string | null {
   const origin = originUrl?.trim();
   if (!origin || !HTTP_URL_PATTERN.test(origin)) {
     return null;
@@ -74,14 +64,10 @@ function resolveFaviconCandidate(
 export function AppAvatar({
   name,
   originUrl,
-  iconUrl,
   themeColor,
   className = "app-icon",
 }: AppAvatarProps): React.JSX.Element {
-  const candidateUrl = useMemo(
-    () => resolveFaviconCandidate(iconUrl, originUrl),
-    [iconUrl, originUrl],
-  );
+  const candidateUrl = useMemo(() => resolveFaviconCandidate(originUrl), [originUrl]);
   const [verifiedUrl, setVerifiedUrl] = useState<string | null>(null);
 
   useEffect(() => {

@@ -6,7 +6,7 @@
  * @module @devlab/portal-web/features/auth/components
  */
 
-import React from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Layers } from "lucide-react";
 import { UI_COPY } from "@/lib/ui-copy";
 import { AUTH_COPY } from "@/lib/ui-copy/auth";
@@ -15,10 +15,20 @@ import { Text } from "@devlab-portal/ui";
 export interface AuthBrandLogoProps {
   /** Optional target application name being authorized for single sign-on */
   targetAppName?: string;
-  /** Optional sanitized application icon URL from Portal app registry */
-  iconUrl?: string | null;
+  /** Optional application origin URL used to resolve `{originUrl}/favicon.ico` */
+  originUrl?: string | null;
   /** Whether to render the SSO target badge indicator */
   showSsoBadge?: boolean;
+}
+
+function resolveFaviconUrl(originUrl?: string | null): string | null {
+  const origin = originUrl?.trim();
+  if (!origin || !/^https?:\/\//i.test(origin)) return null;
+  try {
+    return `${new URL(origin).origin}/favicon.ico`;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -26,16 +36,43 @@ export interface AuthBrandLogoProps {
  */
 export function AuthBrandLogo({
   targetAppName,
-  iconUrl,
+  originUrl,
   showSsoBadge = false,
 }: AuthBrandLogoProps): React.JSX.Element {
+  const faviconCandidate = useMemo(() => resolveFaviconUrl(originUrl), [originUrl]);
+  const [verifiedFavicon, setVerifiedFavicon] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!faviconCandidate || typeof window === "undefined") {
+      return;
+    }
+    let cancelled = false;
+    const probe = new window.Image();
+    probe.onload = () => {
+      if (!cancelled && probe.naturalWidth > 0) {
+        setVerifiedFavicon(faviconCandidate);
+      }
+    };
+    probe.onerror = () => {
+      if (!cancelled) {
+        setVerifiedFavicon(null);
+      }
+    };
+    probe.src = faviconCandidate;
+    return () => {
+      cancelled = true;
+    };
+  }, [faviconCandidate]);
+
+  const activeFavicon = faviconCandidate ? verifiedFavicon : null;
+
   return (
     <div className="dl-auth-brand-container">
       <div className="dl-auth-brand-header">
         <span className="dl-auth-brand-icon">
-          {iconUrl ? (
+          {activeFavicon ? (
             <img
-              src={iconUrl}
+              src={activeFavicon}
               alt={targetAppName ?? UI_COPY.AUTH.BRAND}
               className="dl-auth-brand-img"
             />
